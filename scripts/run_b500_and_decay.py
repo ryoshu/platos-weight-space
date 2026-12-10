@@ -31,7 +31,7 @@ from datasets import load_dataset
 
 from src.activations import find_last_subject_token_idx, get_device, load_model_and_tokenizer
 from src.data import FactExample, RecallStat, first_target_token_id, load_counterfact, load_splits, score_fact_recall
-from src.edit import apply_weight_deltas, prepare_covariance_op, revert_weight_deltas, strip_distractor_prefix
+from src.edit import apply_weight_deltas, prepare_covariance_op, revert_weight_deltas, sherman_morrison_update, strip_distractor_prefix
 from src.eval import eval_prompt_recall
 
 
@@ -345,7 +345,7 @@ def main() -> None:
                 if online and op_mats is not None:
                     for l in layers:
                         if l in keys:
-                            _sherman_morrison_update(op_mats[l], keys[l], weight=0.05)
+                            sherman_morrison_update(op_mats[l], keys[l], weight=0.05)
                 edit_sec += time.perf_counter() - t0
                 if i % 50 == 0 and torch.backends.mps.is_available():
                     torch.mps.empty_cache()

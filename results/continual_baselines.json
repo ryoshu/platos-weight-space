@@ -1,0 +1,476 @@
+{
+  "llama3.2_3b": {
+    "lora_unconstrained_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 0,
+          "edit_sec": 0.4
+        },
+        {
+          "B": 10,
+          "acc": 0.9,
+          "clean_para": 0.5,
+          "regs": 7,
+          "edit_sec": 3.4
+        },
+        {
+          "B": 25,
+          "acc": 0.84,
+          "clean_para": 0.76,
+          "regs": 13,
+          "edit_sec": 8.3
+        },
+        {
+          "B": 50,
+          "acc": 0.84,
+          "clean_para": 0.72,
+          "regs": 13,
+          "edit_sec": 16.5
+        },
+        {
+          "B": 75,
+          "acc": 0.88,
+          "clean_para": 0.7733333333333333,
+          "regs": 23,
+          "edit_sec": 24.9
+        },
+        {
+          "B": 100,
+          "acc": 0.83,
+          "clean_para": 0.75,
+          "regs": 32,
+          "edit_sec": 36.2
+        }
+      ],
+      "total_edit_sec": 36.2
+    },
+    "lora_ewc_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 0,
+          "edit_sec": 35.6
+        },
+        {
+          "B": 10,
+          "acc": 0.9,
+          "clean_para": 0.5,
+          "regs": 7,
+          "edit_sec": 38.9
+        },
+        {
+          "B": 25,
+          "acc": 0.92,
+          "clean_para": 0.64,
+          "regs": 18,
+          "edit_sec": 44.1
+        },
+        {
+          "B": 50,
+          "acc": 0.8,
+          "clean_para": 0.7,
+          "regs": 34,
+          "edit_sec": 53.1
+        },
+        {
+          "B": 75,
+          "acc": 0.84,
+          "clean_para": 0.8,
+          "regs": 20,
+          "edit_sec": 62.4
+        },
+        {
+          "B": 100,
+          "acc": 0.85,
+          "clean_para": 0.83,
+          "regs": 21,
+          "edit_sec": 71.5
+        }
+      ],
+      "total_edit_sec": 71.5
+    },
+    "lora_kl_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 0,
+          "edit_sec": 1.8
+        },
+        {
+          "B": 10,
+          "acc": 0.9,
+          "clean_para": 0.5,
+          "regs": 8,
+          "edit_sec": 7.8
+        },
+        {
+          "B": 25,
+          "acc": 0.92,
+          "clean_para": 0.72,
+          "regs": 18,
+          "edit_sec": 17.8
+        },
+        {
+          "B": 50,
+          "acc": 0.92,
+          "clean_para": 0.82,
+          "regs": 14,
+          "edit_sec": 34.4
+        },
+        {
+          "B": 75,
+          "acc": 0.72,
+          "clean_para": 0.68,
+          "regs": 44,
+          "edit_sec": 51.0
+        },
+        {
+          "B": 100,
+          "acc": 0.84,
+          "clean_para": 0.71,
+          "regs": 25,
+          "edit_sec": 67.6
+        }
+      ],
+      "total_edit_sec": 67.6
+    },
+    "lora_c_inv_cap_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 0.0,
+          "regs": 0,
+          "edit_sec": 4.1
+        },
+        {
+          "B": 10,
+          "acc": 1.0,
+          "clean_para": 0.6,
+          "regs": 3,
+          "edit_sec": 7.5
+        },
+        {
+          "B": 25,
+          "acc": 1.0,
+          "clean_para": 0.68,
+          "regs": 3,
+          "edit_sec": 13.4
+        },
+        {
+          "B": 50,
+          "acc": 0.94,
+          "clean_para": 0.8,
+          "regs": 17,
+          "edit_sec": 24.0
+        },
+        {
+          "B": 75,
+          "acc": 0.8666666666666667,
+          "clean_para": 0.84,
+          "regs": 22,
+          "edit_sec": 34.1
+        },
+        {
+          "B": 100,
+          "acc": 0.71,
+          "clean_para": 0.76,
+          "regs": 22,
+          "edit_sec": 45.1
+        }
+      ],
+      "total_edit_sec": 45.1
+    },
+    "lora_c_inv_onl_cap_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 0.0,
+          "regs": 1,
+          "edit_sec": 2.3
+        },
+        {
+          "B": 10,
+          "acc": 1.0,
+          "clean_para": 0.6,
+          "regs": 3,
+          "edit_sec": 7.9
+        },
+        {
+          "B": 25,
+          "acc": 1.0,
+          "clean_para": 0.68,
+          "regs": 2,
+          "edit_sec": 17.4
+        },
+        {
+          "B": 50,
+          "acc": 0.96,
+          "clean_para": 0.8,
+          "regs": 13,
+          "edit_sec": 33.0
+        },
+        {
+          "B": 75,
+          "acc": 0.88,
+          "clean_para": 0.7866666666666666,
+          "regs": 32,
+          "edit_sec": 49.7
+        },
+        {
+          "B": 100,
+          "acc": 0.96,
+          "clean_para": 0.84,
+          "regs": 13,
+          "edit_sec": 66.7
+        }
+      ],
+      "total_edit_sec": 66.7
+    }
+  },
+  "gemma2_2b": {
+    "lora_unconstrained_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 1,
+          "edit_sec": 0.3
+        },
+        {
+          "B": 10,
+          "acc": 0.9,
+          "clean_para": 0.8,
+          "regs": 31,
+          "edit_sec": 2.8
+        },
+        {
+          "B": 25,
+          "acc": 0.56,
+          "clean_para": 0.36,
+          "regs": 82,
+          "edit_sec": 7.0
+        },
+        {
+          "B": 50,
+          "acc": 0.8,
+          "clean_para": 0.7,
+          "regs": 30,
+          "edit_sec": 13.9
+        },
+        {
+          "B": 75,
+          "acc": 0.72,
+          "clean_para": 0.6266666666666667,
+          "regs": 30,
+          "edit_sec": 20.7
+        },
+        {
+          "B": 100,
+          "acc": 0.72,
+          "clean_para": 0.65,
+          "regs": 28,
+          "edit_sec": 27.8
+        }
+      ],
+      "total_edit_sec": 27.8
+    },
+    "lora_ewc_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 1,
+          "edit_sec": 1.0
+        },
+        {
+          "B": 10,
+          "acc": 0.9,
+          "clean_para": 0.7,
+          "regs": 30,
+          "edit_sec": 3.8
+        },
+        {
+          "B": 25,
+          "acc": 0.68,
+          "clean_para": 0.6,
+          "regs": 56,
+          "edit_sec": 8.3
+        },
+        {
+          "B": 50,
+          "acc": 0.76,
+          "clean_para": 0.68,
+          "regs": 23,
+          "edit_sec": 15.8
+        },
+        {
+          "B": 75,
+          "acc": 0.8,
+          "clean_para": 0.6533333333333333,
+          "regs": 26,
+          "edit_sec": 23.2
+        },
+        {
+          "B": 100,
+          "acc": 0.66,
+          "clean_para": 0.58,
+          "regs": 28,
+          "edit_sec": 30.8
+        }
+      ],
+      "total_edit_sec": 30.8
+    },
+    "lora_kl_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 1,
+          "edit_sec": 2.0
+        },
+        {
+          "B": 10,
+          "acc": 0.9,
+          "clean_para": 0.9,
+          "regs": 24,
+          "edit_sec": 7.8
+        },
+        {
+          "B": 25,
+          "acc": 0.88,
+          "clean_para": 0.8,
+          "regs": 43,
+          "edit_sec": 24.0
+        },
+        {
+          "B": 50,
+          "acc": 0.9,
+          "clean_para": 0.82,
+          "regs": 16,
+          "edit_sec": 51.6
+        },
+        {
+          "B": 75,
+          "acc": 0.9066666666666666,
+          "clean_para": 0.6933333333333334,
+          "regs": 15,
+          "edit_sec": 78.1
+        },
+        {
+          "B": 100,
+          "acc": 0.83,
+          "clean_para": 0.66,
+          "regs": 26,
+          "edit_sec": 104.2
+        }
+      ],
+      "total_edit_sec": 104.2
+    },
+    "lora_c_inv_cap_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 1,
+          "edit_sec": 1.1
+        },
+        {
+          "B": 10,
+          "acc": 1.0,
+          "clean_para": 0.8,
+          "regs": 24,
+          "edit_sec": 6.4
+        },
+        {
+          "B": 25,
+          "acc": 0.8,
+          "clean_para": 0.76,
+          "regs": 17,
+          "edit_sec": 14.7
+        },
+        {
+          "B": 50,
+          "acc": 0.94,
+          "clean_para": 0.84,
+          "regs": 9,
+          "edit_sec": 30.3
+        },
+        {
+          "B": 75,
+          "acc": 0.8666666666666667,
+          "clean_para": 0.8133333333333334,
+          "regs": 8,
+          "edit_sec": 44.5
+        },
+        {
+          "B": 100,
+          "acc": 0.83,
+          "clean_para": 0.78,
+          "regs": 9,
+          "edit_sec": 56.4
+        }
+      ],
+      "total_edit_sec": 56.4
+    },
+    "lora_c_inv_onl_cap_5s": {
+      "checkpoints": [
+        {
+          "B": 1,
+          "acc": 1.0,
+          "clean_para": 1.0,
+          "regs": 1,
+          "edit_sec": 1.4
+        },
+        {
+          "B": 10,
+          "acc": 1.0,
+          "clean_para": 0.9,
+          "regs": 8,
+          "edit_sec": 7.1
+        },
+        {
+          "B": 25,
+          "acc": 0.92,
+          "clean_para": 0.88,
+          "regs": 13,
+          "edit_sec": 16.5
+        },
+        {
+          "B": 50,
+          "acc": 0.9,
+          "clean_para": 0.86,
+          "regs": 10,
+          "edit_sec": 32.0
+        },
+        {
+          "B": 75,
+          "acc": 0.8266666666666667,
+          "clean_para": 0.7733333333333333,
+          "regs": 15,
+          "edit_sec": 47.6
+        },
+        {
+          "B": 100,
+          "acc": 0.92,
+          "clean_para": 0.81,
+          "regs": 11,
+          "edit_sec": 63.0
+        }
+      ],
+      "total_edit_sec": 63.0
+    }
+  }
+}

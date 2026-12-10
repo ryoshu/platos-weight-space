@@ -208,6 +208,18 @@ def revert_weight_deltas(model, deltas: dict[int, torch.Tensor]) -> None:
         w.sub_(dw.to(device=w.device, dtype=w.dtype))
 
 
+@torch.no_grad()
+def sherman_morrison_update(c_inv: torch.Tensor, k: torch.Tensor, weight: float = 0.05) -> None:
+    """In-place rank-1 inverse update: (C + w k k^T)^{-1} = C^{-1} - w (C^{-1} k)(C^{-1} k)^T / (1 + w k^T C^{-1} k).
+
+    Supports negative `weight` for rank-1 downdating (belief revision).
+    """
+    u = c_inv @ k
+    denom = 1.0 + weight * float((k @ u).item())
+    if denom > 1e-6:
+        c_inv.addr_(u, u, alpha=-(weight / denom))
+
+
 def strip_distractor_prefix(prompt: str, subject: str) -> str:
     """Strip CounterFact's random prepended distractor sentence before `subject`."""
     idx = prompt.find(subject)

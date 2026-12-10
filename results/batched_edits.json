@@ -1,0 +1,80 @@
+{
+  "batched_ridge": [
+    {
+      "B": 1,
+      "dark_acc": 0.0,
+      "clean_para": 0.0,
+      "regs": 0
+    },
+    {
+      "B": 5,
+      "dark_acc": 0.4,
+      "clean_para": 0.2,
+      "regs": 1
+    },
+    {
+      "B": 10,
+      "dark_acc": 0.3,
+      "clean_para": 0.3,
+      "regs": 1
+    },
+    {
+      "B": 25,
+      "dark_acc": 0.24,
+      "clean_para": 0.24,
+      "regs": 2
+    }
+  ],
+  "batched_memit": [
+    {
+      "B": 1,
+      "dark_acc": 0.0,
+      "clean_para": 0.0,
+      "regs": 0
+    },
+    {
+      "B": 5,
+      "dark_acc": 0.2,
+      "clean_para": 0.2,
+      "regs": 0
+    },
+    {
+      "B": 10,
+      "dark_acc": 0.3,
+      "clean_para": 0.3,
+      "regs": 1
+    },
+    {
+      "B": 25,
+      "dark_acc": 0.16,
+      "clean_para": 0.24,
+      "regs": 1
+    }
+  ],
+  "cumulative_lora_5s": [
+    {
+      "B": 1,
+      "dark_acc": 1.0,
+      "clean_para": 1.0,
+      "regs": 1
+    },
+    {
+      "B": 5,
+      "dark_acc": 1.0,
+      "clean_para": 0.8,
+      "regs": 8
+    },
+    {
+      "B": 10,
+      "dark_acc": 1.0,
+      "clean_para": 1.0,
+      "regs": 5
+    },
+    {
+      "B": 25,
+      "dark_acc": 0.92,
+      "clean_para": 0.76,
+      "regs": 13
+    }
+  ]
+}

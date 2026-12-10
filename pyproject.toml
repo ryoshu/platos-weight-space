@@ -17,6 +17,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0.0",
+    "matplotlib>=3.9.0",
 ]
 
 [build-system]

@@ -1,0 +1,234 @@
+{
+  "llama3.2_3b": {
+    "lora_unconstrained_5s": [
+      {
+        "B": 1,
+        "acc": 1.0,
+        "clean_para": 1.0,
+        "regs": 0
+      },
+      {
+        "B": 10,
+        "acc": 0.9,
+        "clean_para": 0.5,
+        "regs": 7
+      },
+      {
+        "B": 25,
+        "acc": 0.84,
+        "clean_para": 0.76,
+        "regs": 13
+      },
+      {
+        "B": 50,
+        "acc": 0.84,
+        "clean_para": 0.72,
+        "regs": 13
+      },
+      {
+        "B": 75,
+        "acc": 0.88,
+        "clean_para": 0.7733333333333333,
+        "regs": 23
+      },
+      {
+        "B": 100,
+        "acc": 0.83,
+        "clean_para": 0.75,
+        "regs": 32
+      }
+    ],
+    "lora_c_inv_5s": [
+      {
+        "B": 1,
+        "acc": 1.0,
+        "clean_para": 0.0,
+        "regs": 1
+      },
+      {
+        "B": 10,
+        "acc": 1.0,
+        "clean_para": 0.6,
+        "regs": 5
+      },
+      {
+        "B": 25,
+        "acc": 1.0,
+        "clean_para": 0.72,
+        "regs": 4
+      },
+      {
+        "B": 50,
+        "acc": 0.96,
+        "clean_para": 0.86,
+        "regs": 17
+      },
+      {
+        "B": 75,
+        "acc": 0.88,
+        "clean_para": 0.7733333333333333,
+        "regs": 20
+      },
+      {
+        "B": 100,
+        "acc": 0.9,
+        "clean_para": 0.85,
+        "regs": 14
+      }
+    ],
+    "lora_c_inv_online_5s": [
+      {
+        "B": 1,
+        "acc": 1.0,
+        "clean_para": 0.0,
+        "regs": 1
+      },
+      {
+        "B": 10,
+        "acc": 1.0,
+        "clean_para": 0.6,
+        "regs": 5
+      },
+      {
+        "B": 25,
+        "acc": 1.0,
+        "clean_para": 0.68,
+        "regs": 2
+      },
+      {
+        "B": 50,
+        "acc": 0.98,
+        "clean_para": 0.86,
+        "regs": 16
+      },
+      {
+        "B": 75,
+        "acc": 0.88,
+        "clean_para": 0.7866666666666666,
+        "regs": 22
+      },
+      {
+        "B": 100,
+        "acc": 0.89,
+        "clean_para": 0.87,
+        "regs": 21
+      }
+    ]
+  },
+  "gemma2_2b": {
+    "lora_unconstrained_5s": [
+      {
+        "B": 1,
+        "acc": 1.0,
+        "clean_para": 1.0,
+        "regs": 1
+      },
+      {
+        "B": 10,
+        "acc": 0.9,
+        "clean_para": 0.8,
+        "regs": 31
+      },
+      {
+        "B": 25,
+        "acc": 0.56,
+        "clean_para": 0.36,
+        "regs": 82
+      },
+      {
+        "B": 50,
+        "acc": 0.8,
+        "clean_para": 0.7,
+        "regs": 30
+      },
+      {
+        "B": 75,
+        "acc": 0.72,
+        "clean_para": 0.6266666666666667,
+        "regs": 30
+      },
+      {
+        "B": 100,
+        "acc": 0.72,
+        "clean_para": 0.65,
+        "regs": 28
+      }
+    ],
+    "lora_c_inv_5s": [
+      {
+        "B": 1,
+        "acc": 1.0,
+        "clean_para": 1.0,
+        "regs": 1
+      },
+      {
+        "B": 10,
+        "acc": 1.0,
+        "clean_para": 0.8,
+        "regs": 27
+      },
+      {
+        "B": 25,
+        "acc": 0.88,
+        "clean_para": 0.76,
+        "regs": 21
+      },
+      {
+        "B": 50,
+        "acc": 0.84,
+        "clean_para": 0.78,
+        "regs": 10
+      },
+      {
+        "B": 75,
+        "acc": 0.84,
+        "clean_para": 0.72,
+        "regs": 13
+      },
+      {
+        "B": 100,
+        "acc": 0.79,
+        "clean_para": 0.69,
+        "regs": 22
+      }
+    ],
+    "lora_c_inv_online_5s": [
+      {
+        "B": 1,
+        "acc": 1.0,
+        "clean_para": 1.0,
+        "regs": 1
+      },
+      {
+        "B": 10,
+        "acc": 1.0,
+        "clean_para": 0.9,
+        "regs": 14
+      },
+      {
+        "B": 25,
+        "acc": 0.76,
+        "clean_para": 0.68,
+        "regs": 21
+      },
+      {
+        "B": 50,
+        "acc": 0.84,
+        "clean_para": 0.78,
+        "regs": 13
+      },
+      {
+        "B": 75,
+        "acc": 0.8133333333333334,
+        "clean_para": 0.7066666666666667,
+        "regs": 23
+      },
+      {
+        "B": 100,
+        "acc": 0.91,
+        "clean_para": 0.82,
+        "regs": 18
+      }
+    ]
+  }
+}

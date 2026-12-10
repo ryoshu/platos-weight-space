@@ -1,0 +1,210 @@
+{
+  "unedited_recipient": {
+    "overall": {
+      "n": 35,
+      "can": 0.02857142857142857,
+      "raw_para": 0.22857142857142856,
+      "clean_para": 0.2571428571428571,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.04,
+      "raw_para": 0.28,
+      "clean_para": 0.32,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.1,
+      "clean_para": 0.1,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    }
+  },
+  "platos_key_L8": {
+    "overall": {
+      "n": 35,
+      "can": 0.11428571428571428,
+      "raw_para": 0.08571428571428572,
+      "clean_para": 0.17142857142857143,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.16,
+      "raw_para": 0.12,
+      "clean_para": 0.24,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    }
+  },
+  "parallel_memit_s0.2": {
+    "overall": {
+      "n": 35,
+      "can": 0.22857142857142856,
+      "raw_para": 0.14285714285714285,
+      "clean_para": 0.2,
+      "mean_reg": 0.2,
+      "max_reg": 1
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.32,
+      "raw_para": 0.2,
+      "clean_para": 0.24,
+      "mean_reg": 0.16,
+      "max_reg": 1
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.1,
+      "mean_reg": 0.3,
+      "max_reg": 1
+    }
+  },
+  "seq_memit_step0.5": {
+    "overall": {
+      "n": 35,
+      "can": 0.14285714285714285,
+      "raw_para": 0.14285714285714285,
+      "clean_para": 0.2571428571428571,
+      "mean_reg": 0.14285714285714285,
+      "max_reg": 1
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.2,
+      "raw_para": 0.2,
+      "clean_para": 0.32,
+      "mean_reg": 0.12,
+      "max_reg": 1
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.1,
+      "mean_reg": 0.2,
+      "max_reg": 1
+    }
+  },
+  "seq_memit_step0.7": {
+    "overall": {
+      "n": 35,
+      "can": 0.11428571428571428,
+      "raw_para": 0.14285714285714285,
+      "clean_para": 0.2571428571428571,
+      "mean_reg": 0.17142857142857143,
+      "max_reg": 1
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.16,
+      "raw_para": 0.2,
+      "clean_para": 0.32,
+      "mean_reg": 0.2,
+      "max_reg": 1
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.1,
+      "mean_reg": 0.1,
+      "max_reg": 1
+    }
+  },
+  "seq_memit_step1.0": {
+    "overall": {
+      "n": 35,
+      "can": 0.14285714285714285,
+      "raw_para": 0.11428571428571428,
+      "clean_para": 0.17142857142857143,
+      "mean_reg": 0.34285714285714286,
+      "max_reg": 3
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.2,
+      "raw_para": 0.16,
+      "clean_para": 0.24,
+      "mean_reg": 0.2,
+      "max_reg": 1
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 0.7,
+      "max_reg": 3
+    }
+  },
+  "seq_alpha_step0.7": {
+    "overall": {
+      "n": 35,
+      "can": 0.11428571428571428,
+      "raw_para": 0.14285714285714285,
+      "clean_para": 0.2571428571428571,
+      "mean_reg": 0.2857142857142857,
+      "max_reg": 4
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.16,
+      "raw_para": 0.2,
+      "clean_para": 0.32,
+      "mean_reg": 0.12,
+      "max_reg": 1
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.1,
+      "mean_reg": 0.7,
+      "max_reg": 4
+    }
+  },
+  "seq_alpha_step1.0": {
+    "overall": {
+      "n": 35,
+      "can": 0.14285714285714285,
+      "raw_para": 0.11428571428571428,
+      "clean_para": 0.17142857142857143,
+      "mean_reg": 0.42857142857142855,
+      "max_reg": 4
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.2,
+      "raw_para": 0.16,
+      "clean_para": 0.24,
+      "mean_reg": 0.32,
+      "max_reg": 3
+    },
+    "absent": {
+      "n": 10,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 0.7,
+      "max_reg": 4
+    }
+  }
+}

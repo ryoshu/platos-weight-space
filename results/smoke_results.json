@@ -1,0 +1,322 @@
+{
+  "platos_key_L8": {
+    "overall": {
+      "n": 5,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.2,
+      "mean_regressions": 0.0,
+      "max_regressions": 0
+    },
+    "dark": {
+      "n": 5,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.2,
+      "mean_regressions": 0.0,
+      "max_regressions": 0
+    },
+    "absent": {
+      "n": 0,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.0,
+      "mean_regressions": 0.0,
+      "max_regressions": 0
+    },
+    "per_fact": [
+      {
+        "case_id": 939,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 6,
+        "canonical_prob": 0.009644760750234127,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1032,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 5,
+        "canonical_prob": 0.015554246492683887,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 732,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 2,
+        "canonical_prob": 0.10464433580636978,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 603,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 2,
+        "canonical_prob": 0.11051972210407257,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1455,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 2,
+        "canonical_prob": 0.2714877128601074,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      }
+    ]
+  },
+  "procrustes_ridge": {
+    "overall": {
+      "n": 5,
+      "canonical_acc": 0.2,
+      "paraphrase_acc": 0.4,
+      "mean_regressions": 0.2,
+      "max_regressions": 1
+    },
+    "dark": {
+      "n": 5,
+      "canonical_acc": 0.2,
+      "paraphrase_acc": 0.4,
+      "mean_regressions": 0.2,
+      "max_regressions": 1
+    },
+    "absent": {
+      "n": 0,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.0,
+      "mean_regressions": 0.0,
+      "max_regressions": 0
+    },
+    "per_fact": [
+      {
+        "case_id": 939,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 21,
+        "canonical_prob": 0.004694017581641674,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1032,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 7,
+        "canonical_prob": 0.013615306466817856,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 732,
+        "bucket": "dark",
+        "canonical_recalled": true,
+        "canonical_rank": 1,
+        "canonical_prob": 0.2134397178888321,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 1,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 603,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 1,
+        "canonical_prob": 0.22993406653404236,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1455,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 2,
+        "canonical_prob": 0.31367942690849304,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      }
+    ]
+  },
+  "procrustes_memit": {
+    "overall": {
+      "n": 5,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.4,
+      "mean_regressions": 0.2,
+      "max_regressions": 1
+    },
+    "dark": {
+      "n": 5,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.4,
+      "mean_regressions": 0.2,
+      "max_regressions": 1
+    },
+    "absent": {
+      "n": 0,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.0,
+      "mean_regressions": 0.0,
+      "max_regressions": 0
+    },
+    "per_fact": [
+      {
+        "case_id": 939,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 21,
+        "canonical_prob": 0.005469117313623428,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1032,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 5,
+        "canonical_prob": 0.017328213900327682,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 732,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 1,
+        "canonical_prob": 0.1887854039669037,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 1,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 603,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 1,
+        "canonical_prob": 0.23283261060714722,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1455,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 2,
+        "canonical_prob": 0.3110264539718628,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      }
+    ]
+  },
+  "procrustes_alphaedit": {
+    "overall": {
+      "n": 5,
+      "canonical_acc": 0.2,
+      "paraphrase_acc": 0.4,
+      "mean_regressions": 0.2,
+      "max_regressions": 1
+    },
+    "dark": {
+      "n": 5,
+      "canonical_acc": 0.2,
+      "paraphrase_acc": 0.4,
+      "mean_regressions": 0.2,
+      "max_regressions": 1
+    },
+    "absent": {
+      "n": 0,
+      "canonical_acc": 0.0,
+      "paraphrase_acc": 0.0,
+      "mean_regressions": 0.0,
+      "max_regressions": 0
+    },
+    "per_fact": [
+      {
+        "case_id": 939,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 21,
+        "canonical_prob": 0.005233017727732658,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1032,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 5,
+        "canonical_prob": 0.01648600958287716,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 732,
+        "bucket": "dark",
+        "canonical_recalled": true,
+        "canonical_rank": 1,
+        "canonical_prob": 0.20628105103969574,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 1,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 603,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 1,
+        "canonical_prob": 0.22939138114452362,
+        "paraphrase_recall": 0.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      },
+      {
+        "case_id": 1455,
+        "bucket": "dark",
+        "canonical_recalled": false,
+        "canonical_rank": 2,
+        "canonical_prob": 0.31339240074157715,
+        "paraphrase_recall": 1.0,
+        "n_paraphrases": 1,
+        "regressions": 0,
+        "n_regression_total": 25
+      }
+    ]
+  }
+}

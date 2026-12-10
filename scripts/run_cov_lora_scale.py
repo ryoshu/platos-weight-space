@@ -21,7 +21,7 @@ import torch.nn.functional as F
 
 from src.activations import find_last_subject_token_idx, get_device, load_model_and_tokenizer
 from src.data import FactExample, RecallStat, first_target_token_id, load_counterfact, load_splits, score_fact_recall
-from src.edit import apply_weight_deltas, prepare_covariance_op, revert_weight_deltas, strip_distractor_prefix
+from src.edit import apply_weight_deltas, prepare_covariance_op, revert_weight_deltas, sherman_morrison_update, strip_distractor_prefix
 from src.eval import eval_prompt_recall
 
 
@@ -207,7 +207,7 @@ def run_model_scale(
                 if online and op_mats is not None:
                     for l in layers:
                         if l in keys:
-                            _sherman_morrison_update(op_mats[l], keys[l], weight=0.05)
+                            sherman_morrison_update(op_mats[l], keys[l], weight=0.05)
 
                 if i in checkpoints:
                     res = _eval_checkpoint(model, tok, facts_100[:i], splits.regression, device)

@@ -8,6 +8,7 @@ from src.edit import (
     compute_down_proj_delta,
     compute_paraphrase_target_shift,
     prepare_covariance_op,
+    sherman_morrison_update,
 )
 from src.procrustes import ProcrustesMap, fit_procrustes
 
@@ -93,3 +94,23 @@ def test_memit_and_alphaedit_preserve_unrelated_keys_better_than_ridge():
 
     assert err_memit < err_ridge * 0.05
     assert err_alpha < 1e-4
+
+
+def test_sherman_morrison_matches_exact_inverse():
+    torch.manual_seed(3)
+    d = 32
+    a = torch.randn(64, d, dtype=torch.float64)
+    c = (a.T @ a) / 64 + 0.5 * torch.eye(d, dtype=torch.float64)
+    c_inv = torch.linalg.inv(c)
+
+    k = torch.randn(d, dtype=torch.float64)
+    w = 0.25
+    exact = torch.linalg.inv(c + w * torch.outer(k, k))
+
+    c_inv_updated = c_inv.clone()
+    sherman_morrison_update(c_inv_updated, k, weight=w)
+    assert torch.allclose(c_inv_updated, exact, atol=1e-6)
+
+    # Verify downdate (-w) restores original C^{-1}
+    sherman_morrison_update(c_inv_updated, k, weight=-w)
+    assert torch.allclose(c_inv_updated, c_inv, atol=1e-6)

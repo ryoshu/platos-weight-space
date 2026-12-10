@@ -1,0 +1,171 @@
+{
+  "base_wikitext_ppl": 10.18,
+  "lora_nullspace_cap_5s": {
+    "checkpoints": [
+      {
+        "B": 1,
+        "oldest50_acc": 1.0,
+        "oldest50_para": 1.0,
+        "latest50_acc": 1.0,
+        "latest50_para": 1.0,
+        "regs": 1,
+        "wikitext_ppl": 10.18,
+        "edit_sec": 0.6
+      },
+      {
+        "B": 50,
+        "oldest50_acc": 0.92,
+        "oldest50_para": 0.82,
+        "latest50_acc": 0.92,
+        "latest50_para": 0.82,
+        "regs": 28,
+        "wikitext_ppl": 10.59,
+        "edit_sec": 23.3
+      },
+      {
+        "B": 100,
+        "oldest50_acc": 0.76,
+        "oldest50_para": 0.64,
+        "latest50_acc": 0.94,
+        "latest50_para": 0.82,
+        "regs": 19,
+        "wikitext_ppl": 11.76,
+        "edit_sec": 46.7
+      },
+      {
+        "B": 250,
+        "oldest50_acc": 0.72,
+        "oldest50_para": 0.66,
+        "latest50_acc": 0.96,
+        "latest50_para": 0.86,
+        "regs": 19,
+        "wikitext_ppl": 13.43,
+        "edit_sec": 118.8
+      },
+      {
+        "B": 500,
+        "oldest50_acc": 0.7,
+        "oldest50_para": 0.7,
+        "latest50_acc": 0.94,
+        "latest50_para": 0.9,
+        "regs": 23,
+        "wikitext_ppl": 17.0,
+        "edit_sec": 238.6
+      },
+      {
+        "B": 750,
+        "oldest50_acc": 0.64,
+        "oldest50_para": 0.58,
+        "latest50_acc": 1.0,
+        "latest50_para": 0.88,
+        "regs": 28,
+        "wikitext_ppl": 18.81,
+        "edit_sec": 358.3
+      },
+      {
+        "B": 1000,
+        "oldest50_acc": 0.7,
+        "oldest50_para": 0.7,
+        "latest50_acc": 0.96,
+        "latest50_para": 0.92,
+        "regs": 19,
+        "wikitext_ppl": 31.19,
+        "edit_sec": 476.0
+      }
+    ],
+    "post_sft": {
+      "B": 1000,
+      "oldest50_acc": 0.7,
+      "oldest50_para": 0.7,
+      "latest50_acc": 0.96,
+      "latest50_para": 0.92,
+      "regs": 16,
+      "wikitext_ppl": 14.18
+    },
+    "total_edit_sec": 476.0
+  },
+  "lora_c_inv_onl_cap_5s": {
+    "checkpoints": [
+      {
+        "B": 1,
+        "oldest50_acc": 1.0,
+        "oldest50_para": 0.0,
+        "latest50_acc": 1.0,
+        "latest50_para": 0.0,
+        "regs": 0,
+        "wikitext_ppl": 10.18,
+        "edit_sec": 0.6
+      },
+      {
+        "B": 50,
+        "oldest50_acc": 0.86,
+        "oldest50_para": 0.8,
+        "latest50_acc": 0.86,
+        "latest50_para": 0.8,
+        "regs": 26,
+        "wikitext_ppl": 11.01,
+        "edit_sec": 25.4
+      },
+      {
+        "B": 100,
+        "oldest50_acc": 0.76,
+        "oldest50_para": 0.64,
+        "latest50_acc": 0.76,
+        "latest50_para": 0.76,
+        "regs": 20,
+        "wikitext_ppl": 11.32,
+        "edit_sec": 50.9
+      },
+      {
+        "B": 250,
+        "oldest50_acc": 0.82,
+        "oldest50_para": 0.7,
+        "latest50_acc": 0.94,
+        "latest50_para": 0.8,
+        "regs": 17,
+        "wikitext_ppl": 15.46,
+        "edit_sec": 124.7
+      },
+      {
+        "B": 500,
+        "oldest50_acc": 0.84,
+        "oldest50_para": 0.74,
+        "latest50_acc": 0.92,
+        "latest50_para": 0.9,
+        "regs": 25,
+        "wikitext_ppl": 16.93,
+        "edit_sec": 251.0
+      },
+      {
+        "B": 750,
+        "oldest50_acc": 0.72,
+        "oldest50_para": 0.66,
+        "latest50_acc": 1.0,
+        "latest50_para": 0.88,
+        "regs": 23,
+        "wikitext_ppl": 17.7,
+        "edit_sec": 440.9
+      },
+      {
+        "B": 1000,
+        "oldest50_acc": 0.82,
+        "oldest50_para": 0.72,
+        "latest50_acc": 0.96,
+        "latest50_para": 0.82,
+        "regs": 18,
+        "wikitext_ppl": 19.25,
+        "edit_sec": 634.8
+      }
+    ],
+    "post_sft": {
+      "B": 1000,
+      "oldest50_acc": 0.82,
+      "oldest50_para": 0.72,
+      "latest50_acc": 0.96,
+      "latest50_para": 0.8,
+      "regs": 16,
+      "wikitext_ppl": 13.83
+    },
+    "total_edit_sec": 634.8
+  }
+}

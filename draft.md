@@ -100,6 +100,8 @@ Gemma-2-2B makes the mechanism unmistakable:
 - Adding $C^{-1}$ (`memit`) **cuts regressions 20×** (`1.66` mean) and rescues **24.0%** of dark memories (**6×** single-layer Plato's Key's `4.0%`).
 - Soft $C^{-1}$ regularization (`memit`) strongly outperforms hard eigenspace truncation (`alphaedit`, `4.0%` dark, `3.42` mean reg) on Gemma-2-2B.
 
+![Cross-Family Zero-Gradient Procrustes Editing](figures/fig1_cross_family_procrustes.png)
+
 ### 3.3 Why Paraphrase Ablations Hit a Ceiling
 Neither sequential layer-by-layer MEMIT propagation (`seq_memit_step0.5`: `25.7%` clean para, matching unedited but dropping canonical dark rescue from `32%` to `20%`) nor 8-prefix key augmentation (`prefkey_memit_s0.20`: `20.0%` clean para) pushed clean paraphrases above the unedited model. The bottleneck isn't just left-context key variance — a linear Procrustes map of a frozen donor state is a noisier approximation to the optimal residual shift $v^*$ than gradient optimization on the recipient's own loss.
 
@@ -146,6 +148,8 @@ On both model families, **Online Sherman-Morrison $C^{-1}$-LoRA + 3% norm cap** 
 - **~2×–2.5× fewer unrelated regressions** (`13` vs `21–32` on Llama; `11` vs `26–28` on Gemma, with static capped $C^{-1}$-LoRA hitting single-digit **`9/100`** on Gemma)
 - **Faster than KL-LoRA** (`63.0s` vs `104.2s` on Gemma-2-2B) because it needs zero extra anchor forward/backward passes. *(A Procrustes-initialized null-space variant also reached `94.3%` retention with `3/100` regressions across 35 cumulative facts in just 3 Adam steps.)*
 
+![B=100 Sequential Continual Edits Pareto Comparison](figures/fig2_continual_b100_baselines.png)
+
 ### 3.6 Scaling to `B = 500` and `B = 1,000` Sequential Edits & Downstream SFT "Edits Decay"
 
 To test whether soft online spectral weighting avoids the null-space exhaustion reported for hard projection methods (*AlphaEdit*) at longer horizons — and whether edits survive downstream fine-tuning ("Edits Decay") — we scaled `Llama-3.2-3B` to **500** and **1,000 sequential unseen CounterFact edits** (base WikiText-2 PPL = `10.18`), tracking retention on the **oldest 50 edits** (`1–50`), **latest 50 edits** (`B-49..B`), and WikiText-2 perplexity, followed immediately by **50 steps of downstream rank-8 WikiText-2 LoRA SFT**:
@@ -165,6 +169,8 @@ To test whether soft online spectral weighting avoids the null-space exhaustion 
 
 - **Avoids the `B = 1,000` null-space exhaustion cliff:** Hard AlphaEdit null-space projection (`lora_nullspace_cap_5s`) jumped from `18.81 → 31.19` PPL (~3× base) between `B = 750` and `B = 1,000`, whereas Soft Online Sherman-Morrison $C^{-1}$-LoRA scaled smoothly (`16.93 → 17.70 → 19.25` PPL) while retaining **82.0%** of edits `1–50` (**+12 pts** over AlphaEdit; **+24 pts** over Standard LoRA at `B = 500`) and **96.0%** of edits `951–1000`.
 - **Zero "Edits Decay" under downstream SFT — and SFT heals perplexity:** Even after 1,000 sequential edits, 50 steps of downstream WikiText-2 LoRA SFT caused **0.0% retention loss** (`Old50: 82% → 82%`, `New50: 96% → 96%`, `OldPara: 72% → 72%`), lowered regressions (`18 → 16`), and pulled `WT-PPL` from **`19.25 → 13.83`**. Because $C^{-1}$-LoRA writes into the low-variance WikiText-2 subspace, downstream language-modeling gradients stay geometrically orthogonal to the 1,000 edits.
+
+![B=1000 Lifelong Scaling and Downstream SFT Edits Decay](figures/fig3_lifelong_b1000_and_sft.png)
 
 ---
 

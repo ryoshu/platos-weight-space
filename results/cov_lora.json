@@ -1,0 +1,130 @@
+{
+  "lora_unconstrained_5s": [
+    {
+      "B": 1,
+      "acc": 1.0,
+      "clean_para": 1.0,
+      "regs": 0
+    },
+    {
+      "B": 5,
+      "acc": 1.0,
+      "clean_para": 0.6,
+      "regs": 5
+    },
+    {
+      "B": 10,
+      "acc": 1.0,
+      "clean_para": 0.9,
+      "regs": 10
+    },
+    {
+      "B": 25,
+      "acc": 1.0,
+      "clean_para": 0.84,
+      "regs": 22
+    },
+    {
+      "B": 35,
+      "acc": 0.7142857142857143,
+      "clean_para": 0.6,
+      "regs": 25
+    }
+  ],
+  "lora_c_inv_5s": [
+    {
+      "B": 1,
+      "acc": 1.0,
+      "clean_para": 1.0,
+      "regs": 0
+    },
+    {
+      "B": 5,
+      "acc": 1.0,
+      "clean_para": 0.6,
+      "regs": 0
+    },
+    {
+      "B": 10,
+      "acc": 1.0,
+      "clean_para": 0.8,
+      "regs": 0
+    },
+    {
+      "B": 25,
+      "acc": 1.0,
+      "clean_para": 0.76,
+      "regs": 2
+    },
+    {
+      "B": 35,
+      "acc": 0.9714285714285714,
+      "clean_para": 0.8,
+      "regs": 4
+    }
+  ],
+  "lora_nullspace_5s": [
+    {
+      "B": 1,
+      "acc": 1.0,
+      "clean_para": 1.0,
+      "regs": 0
+    },
+    {
+      "B": 5,
+      "acc": 1.0,
+      "clean_para": 0.6,
+      "regs": 2
+    },
+    {
+      "B": 10,
+      "acc": 1.0,
+      "clean_para": 0.8,
+      "regs": 2
+    },
+    {
+      "B": 25,
+      "acc": 1.0,
+      "clean_para": 0.76,
+      "regs": 5
+    },
+    {
+      "B": 35,
+      "acc": 0.9714285714285714,
+      "clean_para": 0.8285714285714286,
+      "regs": 8
+    }
+  ],
+  "procrustes_null_lora_3s": [
+    {
+      "B": 1,
+      "acc": 1.0,
+      "clean_para": 1.0,
+      "regs": 0
+    },
+    {
+      "B": 5,
+      "acc": 1.0,
+      "clean_para": 0.6,
+      "regs": 0
+    },
+    {
+      "B": 10,
+      "acc": 1.0,
+      "clean_para": 0.6,
+      "regs": 1
+    },
+    {
+      "B": 25,
+      "acc": 1.0,
+      "clean_para": 0.6,
+      "regs": 2
+    },
+    {
+      "B": 35,
+      "acc": 0.9428571428571428,
+      "clean_para": 0.6,
+      "regs": 3
+    }
+  ]
+}

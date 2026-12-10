@@ -1,0 +1,158 @@
+{
+  "unedited_gemma2b": {
+    "overall": {
+      "n": 50,
+      "can": 0.04,
+      "raw_para": 0.1,
+      "clean_para": 0.08,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.08,
+      "raw_para": 0.16,
+      "clean_para": 0.12,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "absent": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.04,
+      "clean_para": 0.04,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    }
+  },
+  "platos_key_L8": {
+    "overall": {
+      "n": 50,
+      "can": 0.02,
+      "raw_para": 0.04,
+      "clean_para": 0.06,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.04,
+      "raw_para": 0.08,
+      "clean_para": 0.12,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    },
+    "absent": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 0.0,
+      "max_reg": 0
+    }
+  },
+  "ridge_s0.20_cap0.03": {
+    "overall": {
+      "n": 50,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 33.14,
+      "max_reg": 67
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 29.4,
+      "max_reg": 50
+    },
+    "absent": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.0,
+      "clean_para": 0.0,
+      "mean_reg": 36.88,
+      "max_reg": 67
+    }
+  },
+  "memit_s0.20_cap0.03": {
+    "overall": {
+      "n": 50,
+      "can": 0.12,
+      "raw_para": 0.1,
+      "clean_para": 0.02,
+      "mean_reg": 1.8,
+      "max_reg": 6
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.24,
+      "raw_para": 0.16,
+      "clean_para": 0.04,
+      "mean_reg": 2.0,
+      "max_reg": 6
+    },
+    "absent": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.04,
+      "clean_para": 0.0,
+      "mean_reg": 1.6,
+      "max_reg": 4
+    }
+  },
+  "prefkey_memit_s0.20": {
+    "overall": {
+      "n": 50,
+      "can": 0.12,
+      "raw_para": 0.1,
+      "clean_para": 0.04,
+      "mean_reg": 1.66,
+      "max_reg": 6
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.24,
+      "raw_para": 0.16,
+      "clean_para": 0.04,
+      "mean_reg": 1.84,
+      "max_reg": 6
+    },
+    "absent": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.04,
+      "clean_para": 0.04,
+      "mean_reg": 1.48,
+      "max_reg": 4
+    }
+  },
+  "alphaedit_s0.20_cap0.03": {
+    "overall": {
+      "n": 50,
+      "can": 0.02,
+      "raw_para": 0.08,
+      "clean_para": 0.0,
+      "mean_reg": 3.42,
+      "max_reg": 10
+    },
+    "dark": {
+      "n": 25,
+      "can": 0.04,
+      "raw_para": 0.12,
+      "clean_para": 0.0,
+      "mean_reg": 3.84,
+      "max_reg": 10
+    },
+    "absent": {
+      "n": 25,
+      "can": 0.0,
+      "raw_para": 0.04,
+      "clean_para": 0.0,
+      "mean_reg": 3.0,
+      "max_reg": 9
+    }
+  }
+}
