@@ -30,11 +30,11 @@ Tested on CounterFact across 3 model families (layers `6–10`, 22–38% depth, 
 
 **Takeaways:**
 1. Multi-layer Procrustes → MEMIT ($C^{-1}$ + 3% Frobenius norm cap) beats single-layer *Plato's Key* **2×–6×** on dark-memory rescue and cuts cross-family regressions **3.5×–20×** vs. Ide-style ridge.
-2. Zero-gradient Procrustes editing rescues **only dark memories** (`0%` on truly absent facts at safe scales, confirming *Edits Without Abilities*).
-3. **Continual $C^{-1}$-LoRA (3-seed matched-cap `B = 100`, `ZsRE` + `ARC-Easy`, and `B = 1,000` on both Llama & Gemma):**
+2. Zero-gradient Procrustes editing rescues **only dark memories** (`0%` on operationally absent facts, `rank > 50`, at safe scales, confirming *Edits Without Abilities*).
+3. **Continual $C^{-1}$-LoRA (3-seed matched-cap `B = 100`, `ZsRE` + `ARC-Easy`, $\beta$-sweep + RLS decomposition, and `B = 1,000` on both Llama & Gemma):**
    - **3-seed `B = 100` (all `cap = 3%`):** `KL + Online C^{-1}-LoRA` wins every metric on both `Llama-3.2-3B` (**93.0 ± 1.0% Acc / 87.3 ± 1.2% Para / 11.7 ± 7.5 Reg**) and `Gemma-2-2B` (**93.7 ± 1.2% Acc / 83.7 ± 3.2% Para / 8.7 ± 2.3 Reg**).
    - **Second benchmark (`ZsRE` `B = 100`) + general reasoning (`ARC-Easy`):** Standalone `Online C^{-1}-LoRA` gets **76% ZsRE 1st-token / 47% Full-Answer EM / 58% rephrase** (nearly **2×** KL-LoRA's `24%` Full-Answer EM and **+18 pts** over Static $C^{-1}$'s `29%`) and preserves **76.5% ARC-Easy** (base `79.5%`, vs. `57.5%` KL-LoRA and `34.5%` Standard LoRA). On CounterFact `B = 100`, 1st-token and Full-Answer EM were 100% identical.
-   - **Static vs. Online $C^{-1}$ & 3-order commutativity (`B = 50`) + `B = 1,000` + `+SFT`:** Static $C^{-1}$ drives the bulk of the functional commutativity gain (**1.62×–3.92×** lower JS divergence across reversed/shuffled edit orders), while Online Sherman–Morrison drives long-horizon and shared-template retention, avoids hard AlphaEdit's `B = 1,000` perplexity cliff (`19.25` vs `31.19` on Llama; `123.0` vs `1,875.3` on Gemma), and suffers **0.0% Edits Decay** under downstream WikiText-2 SFT (healing PPL to `13.83` / `17.67`).
+   - **Path dependence, $\beta$-exponent sweep, and frozen vs. dynamic RLS (`B = 50`) + `B = 1,000` + `+SFT`:** Static $C^{-1}$ drives the bulk of the functional commutativity gain (**1.62×–3.92×** lower JS divergence across reversed/shuffled edit orders) while parameter-space divergence remains large (`Rel dW ~ 1.23–1.30`). Sweeping $P_\beta = (C + \lambda I)^{-\beta}$ across $\beta \in [0, 1]$ shows whitening ($\beta = 0.50$, VR-WhitenLoRA geometry) minimizes unrelated JS divergence (`0.0608`, `2.82×` below $\beta = 0$) while $\beta = 1.00$ maximizes edited-fact agreement (`88.0%`); closed-form RLS shows dynamic keys nearly double weight divergence (`0.197 → 0.384`) at constant `0.0002` JS divergence. Online Sherman–Morrison drives long-horizon and shared-template retention, avoids hard AlphaEdit's `B = 1,000` perplexity cliff (`19.25` vs `31.19` on Llama; `123.0` vs `1,875.3` on Gemma), and suffers **0.0% Edits Decay** under downstream WikiText-2 SFT (healing PPL to `13.83` / `17.67`).
 
 ---
 
@@ -94,6 +94,7 @@ platos-weight-space/
 │   ├── run_maintrack_gemma_b1000_comm.py    # Gemma-2-2B 3-order commutativity + B = 1,000 & post-SFT Edits Decay
 │   ├── run_maintrack_zsre_reasoning.py      # ZsRE B = 100 continual editing + ARC-Easy (200) reasoning preservation
 │   ├── run_v1_essentials.py                 # Static vs. Online C^-1 ablation + Full-Answer greedy EM on CounterFact & ZsRE
+│   ├── run_beta_and_rls_path.py             # Continuous beta-exponent sweep (0..1) + frozen vs. dynamic key RLS path-dependence test
 │   └── make_figures.py                      # Generates 4 publication figures in figures/ from results/*.json
 └── tests/
     └── test_core.py               # Synthetic math unit tests

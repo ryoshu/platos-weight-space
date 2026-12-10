@@ -1,0 +1,76 @@
+{
+  "beta_sweep_b50": {
+    "beta_0.00": {
+      "acc_mean": 84.66666666666667,
+      "acc_std": 3.0550504633038935,
+      "reg_mean": 25.333333333333332,
+      "reg_std": 11.67618659209133,
+      "fact_agreement": 0.7466666666666666,
+      "unrel_top1_agreement": 0.6266666666666666,
+      "mean_js_div": 0.17161848644415537,
+      "rel_dw_noncommutativity": 1.298366969970198
+    },
+    "beta_0.25": {
+      "acc_mean": 92.0,
+      "acc_std": 8.717797887081348,
+      "reg_mean": 15,
+      "reg_std": 6.082762530298219,
+      "fact_agreement": 0.8533333333333333,
+      "unrel_top1_agreement": 0.77,
+      "mean_js_div": 0.10127532854676247,
+      "rel_dw_noncommutativity": 1.2488323828515397
+    },
+    "beta_0.50": {
+      "acc_mean": 88.0,
+      "acc_std": 2.0,
+      "reg_mean": 11.333333333333334,
+      "reg_std": 1.5275252316519468,
+      "fact_agreement": 0.7866666666666666,
+      "unrel_top1_agreement": 0.8266666666666667,
+      "mean_js_div": 0.060823085407416023,
+      "rel_dw_noncommutativity": 1.2507234674095142
+    },
+    "beta_0.75": {
+      "acc_mean": 91.33333333333333,
+      "acc_std": 3.0550504633038935,
+      "reg_mean": 11,
+      "reg_std": 2.6457513110645907,
+      "fact_agreement": 0.8666666666666667,
+      "unrel_top1_agreement": 0.85,
+      "mean_js_div": 0.07920573403437932,
+      "rel_dw_noncommutativity": 1.2305090417618323
+    },
+    "beta_1.00": {
+      "acc_mean": 92.0,
+      "acc_std": 5.291502622129181,
+      "reg_mean": 17.333333333333332,
+      "reg_std": 3.2145502536643185,
+      "fact_agreement": 0.88,
+      "unrel_top1_agreement": 0.7866666666666667,
+      "mean_js_div": 0.08927127222220103,
+      "rel_dw_noncommutativity": 1.2303589358941616
+    }
+  },
+  "rls_frozen_vs_dynamic_b50": {
+    "rls_frozen_keys": {
+      "acc_mean": 62.0,
+      "acc_std": 2.0,
+      "reg_mean": 0,
+      "reg_std": 0.0,
+      "fact_agreement": 0.9733333333333333,
+      "unrel_top1_agreement": 1.0,
+      "mean_js_div": 0.00019982408654565612,
+      "rel_dw_noncommutativity": 0.19719570233665135
+    },
+    "rls_dynamic_keys": {
+      "acc_mean": 61.333333333333336,
+      "acc_std": 1.1547005383792515,
+      "reg_mean": 0,
+      "reg_std": 0.0,
+      "fact_agreement": 0.96,
+      "unrel_top1_agreement": 1.0,
+      "mean_js_div": 0.0002380138806377848,
+      "rel_dw_noncommutativity": 0.38424159535616664
+    }
+  }
+}
