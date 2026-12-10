@@ -84,8 +84,10 @@ platos-weight-space/
 │   ├── run_batched_edits.py       # Simultaneous batched edits (B = 1, 5, 10, 25) via Woodbury MEMIT
 │   ├── run_cov_lora.py            # Cumulative C^-1-LoRA, AlphaEdit-LoRA, & Procrustes-init LoRA (B = 35)
 │   ├── run_cov_lora_scale.py      # B = 100 continual C^-1-LoRA & online Sherman-Morrison stress test
-│   ├── run_continual_baselines.py # B = 100 head-to-head: Standard LoRA vs. EWC vs. KL-LoRA vs. capped C^-1-LoRA
-│   └── run_b500_and_decay.py      # B = 500 lifelong wall + WikiText-2 PPL + downstream SFT Edits Decay benchmark
+│   ├── run_continual_baselines.py           # B = 100 head-to-head: Standard LoRA vs. EWC vs. KL-LoRA vs. capped C^-1-LoRA
+│   ├── run_b500_and_decay.py                # B = 500 & B = 1,000 lifelong wall + WikiText-2 PPL + downstream SFT Edits Decay
+│   ├── run_commutativity_and_matched_cap.py # Matched 3% cap ablation (B = 100) + 3-order path-dependence / commutativity test
+│   └── make_figures.py                      # Generates publication figures in figures/ from results/*.json
 └── tests/
     └── test_core.py               # Synthetic math unit tests
 ```

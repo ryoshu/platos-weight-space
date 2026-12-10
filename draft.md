@@ -20,9 +20,9 @@ We tested this across **three model families** (`Qwen/Qwen2.5-7B` → `Llama-3.2
 |---|---|
 | Does permanent multi-layer Procrustes editing beat inference-time *Plato's Key*? | **Yes, by 2×–6× on dark memories** (`32.0%` vs. `16.0%` on Llama-3.2-3B; `24.0%` vs. `4.0%` on Gemma-2-2B). |
 | Does $C^{-1}$ covariance conditioning fix *Rotation Edits*' cross-family collapse? | **Yes, dramatically:** **3.5×–20× fewer regressions** than ridge (`0.20` vs. `0.80` on Llama; `1.66` vs. `33.14` on Gemma). |
-| Can it inject genuinely absent facts? | **No** — `0.0%` on truly absent facts at safe scales across both pairs, cleanly confirming *Edits Without Abilities*. |
+| Can it inject genuinely absent facts? | **No** — `0.0%` on operationally absent facts (`rank > 50`) at safe scales across both pairs, cleanly confirming *Edits Without Abilities*. |
 | Does it beat 5-step text-level rank-1 LoRA? | **No on single-fact recall/paraphrases** (`22.9%` / `20.0%` vs. LoRA's `100%` / `68.6%`). **Yes on collateral damage** (`0.20` vs. `1.43–6.57` regressions) and label-free zero-gradient speed. |
-| What if we plug the same $C^{-1}$ operator + 3% cap directly into continual LoRA? | **Sweeps Standard LoRA, EWC, and KL-LoRA at `B = 100`** (`96% / 84% / 13 reg` on Llama; `92% / 81% / 11 reg` on Gemma) and scales to **`B = 1,000`** with **`82%` oldest-50 retention** (+12 pts over AlphaEdit-LoRA), **no perplexity cliff** (`19.25` vs. `31.19`), and **0% decay** under downstream SFT. |
+| What if we plug the same $C^{-1}$ operator + 3% cap directly into continual LoRA? | Beats Standard LoRA and EWC at `B = 100` (while a matched 3% cap also makes KL-LoRA very strong: `92% / 88% / 7 reg`), cuts **functional path divergence** across edit orderings by **1.83×**, and scales to **`B = 1,000`** with **`82%` oldest-50 retention** (+12 pts over AlphaEdit-LoRA), **no perplexity cliff** (`19.25` vs. `31.19`), and **0% decay** under downstream SFT. |
 
 ---
 
@@ -57,7 +57,7 @@ Capping each layer's update to $\|\Delta W^{(\ell)}\|_F \le \gamma \|W_{\text{do
 - **Model pairs (3 distinct families, all ungated):**
   - **Pair #1:** `Qwen/Qwen2.5-7B` (28L, $d=3584$) → `unsloth/Llama-3.2-3B` (28L, $d=3072$, $d_{\text{ff}}=8192$). Alignment: 2,637 shared facts. Eval: 25 dark memories + 10 truly absent facts.
   - **Pair #2:** `Qwen/Qwen2.5-7B` → `unsloth/gemma-2-2b` (26L, $d=2304$, $d_{\text{ff}}=9216$). Alignment: up to 3,500 shared facts. Eval: 25 dark memories + 25 truly absent facts.
-- **Stratification:** From all 19,728 CounterFact rows, we take facts $D$ recalls greedily and $R$ misses, splitting into **Dark Memories** ($R$'s target token rank $\le 50$) and **Truly Absent** (rank $> 50$).
+- **Stratification:** From all 19,728 CounterFact rows, we take facts $D$ recalls greedily and $R$ misses, splitting into **Dark Memories** ($R$'s target token rank $\le 50$) and **Operationally Absent** (rank $> 50$).
 - **Evaluation:** Each fact is edited individually and reverted after scoring on: (1) canonical prompt recall, (2) held-out **Clean Paraphrases** (CounterFact's `paraphrase_prompts` with its random prepended distractor sentence stripped), and (3) **100 disjoint unrelated CounterFact facts** that $R$ originally recalls correctly.
 
 ---
@@ -148,9 +148,33 @@ On both model families, **Online Sherman-Morrison $C^{-1}$-LoRA + 3% norm cap** 
 - **~2×–2.5× fewer unrelated regressions** (`13` vs `21–32` on Llama; `11` vs `26–28` on Gemma, with static capped $C^{-1}$-LoRA hitting single-digit **`9/100`** on Gemma)
 - **Faster than KL-LoRA** (`63.0s` vs `104.2s` on Gemma-2-2B) because it needs zero extra anchor forward/backward passes. *(A Procrustes-initialized null-space variant also reached `94.3%` retention with `3/100` regressions across 35 cumulative facts in just 3 Adam steps.)*
 
+**Matched 3% norm-cap ablation (`B = 100`, `Llama-3.2-3B`):** To isolate $C^{-1}$ from the 3% Frobenius norm cap, we re-ran all four `B = 100` baselines with an identical `cap = 0.03`:
+
+| Method (all `cap = 0.03`) | B=100 Acc | Clean Para | Reg / 100 | Edit Time |
+|---|---:|---:|---:|---:|
+| `lora_unconstrained_cap_5s` | 83.0% | 75.0% | 32 | 42.0s |
+| `lora_ewc_cap_5s` | 82.0% | 71.0% | 31 | 45.1s |
+| **`lora_kl_cap_5s`** | **92.0%** | **88.0%** | **7** | 84.2s |
+| `lora_c_inv_onl_cap_5s` | 82.0% | 77.0% | 19 | 72.3s |
+
+The 3% cap alone did not rescue Standard LoRA (`32` reg) or EWC (`31` reg), but **pairing the 3% norm cap with KL-LoRA** boosted KL-LoRA dramatically (`84% / 71% / 25 reg` → `92% / 88% / 7 reg`, at the cost of extra anchor forward/backward passes). Single-seed variance on `lora_c_inv_onl_cap_5s` (`96% / 13 reg` vs. `82% / 19 reg` across RNG streams) also highlights the importance of multi-order evaluation below.
+
 ![B=100 Sequential Continual Edits Pareto Comparison](figures/fig2_continual_b100_baselines.png)
 
-### 3.6 Scaling to `B = 500` and `B = 1,000` Sequential Edits & Downstream SFT "Edits Decay"
+### 3.6 Path Dependence & Functional Commutativity (`B = 50`, 3 Orderings)
+
+Does the order in which facts are learned change the resulting model ($E_{\pi_1}(W) \approx E_{\pi_2}(W)$)? We applied the **exact same 50 facts** on `Llama-3.2-3B` in three orderings (`forward`, `reversed`, and `shuffled`), seeding each fact's LoRA initialization deterministically by `case_id` and applying a matched `cap = 0.03` to every method:
+
+| Method (`cap = 0.03`) | Acc (`mean±sd`) | Reg (`mean±sd`) | Fact Agree | Unrel Top-1 Agree | **Functional JS Div** | Rel $\Delta W$ Diff |
+|---|---:|---:|---:|---:|---:|---:|
+| `lora_unconstrained_cap` | 84.7 ± 3.1% | 25.3 ± 11.7 | 74.7% | 62.7% | 0.1716 | 1.298 |
+| `lora_nullspace_cap` *(AlphaEdit)* | 87.3 ± 3.1% | 22.3 ± 15.3 | 82.7% | 66.7% | 0.1487 | 1.251 |
+| **`lora_c_inv_onl_cap` (Ours)** | **92.7 ± 3.1%** | **18.0 ± 5.0** | **88.0%** | **75.3%** | **0.0937** *(1.83× lower)* | **1.224** |
+
+- **1.83× stronger functional commutativity:** Online Sherman-Morrison $C^{-1}$-LoRA cuts pairwise Jensen-Shannon divergence on held-out probes nearly in half (`0.1716 → 0.0937`), cuts regression standard deviation across permutations **2.3×–3×** (`±11.7`/`±15.3` → `±5.0`), and raises per-fact survival agreement by **+13.3 pts** (`74.7% → 88.0%`).
+- **Functional vs. parameter equivalence:** Relative weight-space difference remains high (`1.224`) even as functional JS divergence drops nearly 2× — indicating that different learning orders traverse different weight trajectories that converge toward a tighter functional equivalence class.
+
+### 3.7 Scaling to `B = 500` and `B = 1,000` Sequential Edits & Downstream SFT "Edits Decay"
 
 To test whether soft online spectral weighting avoids the null-space exhaustion reported for hard projection methods (*AlphaEdit*) at longer horizons — and whether edits survive downstream fine-tuning ("Edits Decay") — we scaled `Llama-3.2-3B` to **500** and **1,000 sequential unseen CounterFact edits** (base WikiText-2 PPL = `10.18`), tracking retention on the **oldest 50 edits** (`1–50`), **latest 50 edits** (`B-49..B`), and WikiText-2 perplexity, followed immediately by **50 steps of downstream rank-8 WikiText-2 LoRA SFT**:
 
@@ -203,6 +227,7 @@ uv run python scripts/run_batched_edits.py
 uv run python scripts/run_continual_baselines.py
 uv run python scripts/run_b500_and_decay.py
 uv run python scripts/run_b500_and_decay.py --n-edits 1000 --methods lora_nullspace_cap_5s lora_c_inv_onl_cap_5s --output results/b1000_and_decay.json
+uv run python scripts/run_commutativity_and_matched_cap.py
 ```
 
-Raw outputs: `results/killtest_results.json`, `results/sweep_results.json`, `results/sequential_eval.json`, `results/overnight_report.md`, `results/behavior_transfer.json`, `results/batched_edits.json`, `results/cov_lora.json`, `results/cov_lora_scale100.json`, `results/continual_baselines.json`, `results/b500_and_decay.json`, and `results/b1000_and_decay.json`.
+Raw outputs: `results/killtest_results.json`, `results/sweep_results.json`, `results/sequential_eval.json`, `results/overnight_report.md`, `results/behavior_transfer.json`, `results/batched_edits.json`, `results/cov_lora.json`, `results/cov_lora_scale100.json`, `results/continual_baselines.json`, `results/b500_and_decay.json`, `results/b1000_and_decay.json`, and `results/commutativity_and_matched_cap.json`.
