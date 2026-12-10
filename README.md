@@ -6,6 +6,7 @@ This repository tests whether a cross-model orthogonal Procrustes map (*Plato's 
 
 - **Write-up:** [draft.md](draft.md)
 - **Research brief:** [brief.md](brief.md)
+- **Continual learning roadmap:** [NEXT_STEPS.md](NEXT_STEPS.md)
 
 ---
 
