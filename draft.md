@@ -174,6 +174,9 @@ To test whether soft online spectral weighting avoids the null-space exhaustion 
 - **Continual / sequential factual injection (with target text):** Use **Online Sherman-Morrison $C^{-1}$-LoRA + 3% Frobenius norm cap** ($\Delta W = b (a^\top \hat{C}^{-1})$). It is a drop-in change over standard LoRA that requires no replay buffer or KL forward passes and strictly beats Standard LoRA, EWC, and KL-LoRA at `B = 100` on both Llama and Gemma.
 - **Zero-gradient, cross-family *Rotation Edits* or ultra-low-collateral dark-memory rescue (no target text / no backward pass):** Replace plain ridge regression with **$C^{-1}$ covariance conditioning + a 3% Frobenius norm cap** — cutting cross-family regressions **3.5×–20×** and beating single-layer *Plato's Key* **2×–6×**.
 
+**Safety & red-teaming implication (dual-use of zero Edits Decay):**
+The same geometric orthogonality that lets 1,000 benign $C^{-1}$-LoRA edits survive downstream SFT with 0% decay and minimal perplexity drift cuts both ways: **weight-space backdoors or poisoned facts injected in the $C^{-1}$ low-variance subspace would likely survive standard safety fine-tuning as well.** Auditing or scrubbing open-weight checkpoints may therefore require probing low-variance MLP subspaces rather than relying on post-training SFT to overwrite hidden edits.
+
 **Limitations:**
 - **Base models & scale:** All experiments used base models (`Qwen2.5-7B`, `Llama-3.2-3B`, `Gemma-2-2B`); instruct-tuned models, larger parameter scales (27B–70B), and $B \ge 5{,}000$ continual edits remain to be tested.
 - **Linear alignment ceiling:** Orthogonal Procrustes cannot capture nonlinear cross-family representation differences, which likely explains both the `0%` absent-fact ceiling and the paraphrase gap of zero-gradient editing vs. gradient-based LoRA.
