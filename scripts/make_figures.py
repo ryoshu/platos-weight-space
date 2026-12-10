@@ -107,46 +107,39 @@ def make_fig1_cross_family_procrustes() -> None:
 
 
 def make_fig2_continual_b100() -> None:
-    """Fig 2: B = 100 5-way continual LoRA comparison on Llama-3.2-3B & Gemma-2-2B."""
-    data = json.loads(Path("results/continual_baselines.json").read_text())
+    """Fig 2: 3-seed matched-cap (0.03) B = 100 continual LoRA comparison on Llama-3.2-3B & Gemma-2-2B."""
+    data = json.loads(Path("results/maintrack_b100_3seed.json").read_text())
 
     methods = [
-        ("lora_unconstrained_5s", "Std LoRA", "#8d99ae", "o"),
-        ("lora_ewc_5s", "EWC (Fisher)", "#f4a261", "s"),
-        ("lora_kl_5s", "KL-LoRA", "#457b9d", "^"),
-        ("lora_c_inv_cap_5s", "Static $C^{-1}$-LoRA", "#52b788", "D"),
-        ("lora_c_inv_onl_cap_5s", "Online $C^{-1}$-LoRA (Ours)", "#1b4332", "*"),
+        ("lora_unconstrained_cap", "Std LoRA", "#8d99ae", "o"),
+        ("lora_ewc_cap", "EWC (Fisher)", "#f4a261", "s"),
+        ("lora_kl_cap", "KL-LoRA", "#457b9d", "^"),
+        ("lora_c_inv_onl_cap", "Online $C^{-1}$-LoRA", "#2a9d8f", "D"),
+        ("lora_kl_c_inv_onl_cap", "KL + Online $C^{-1}$ (Ours)", "#1b4332", "*"),
     ]
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.5, 4.4), constrained_layout=True)
-    for ax, (key, title) in zip(axes, [("llama3.2_3b", "Llama-3.2-3B (B = 100)"), ("gemma2_2b", "Gemma-2-2B (B = 100)")]):
+    fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.5), constrained_layout=True)
+    for ax, (key, title) in zip(axes, [("llama3.2_3b", "Llama-3.2-3B (B = 100, 3 seeds)"), ("gemma2_2b", "Gemma-2-2B (B = 100, 3 seeds)")]):
         for m_key, m_label, color, marker in methods:
-            last = data[key][m_key]["checkpoints"][-1]
-            acc = last["acc"] * 100
-            para = last["clean_para"] * 100
-            reg = last["regs"]
-            ms = 14 if marker == "*" else 9
-            ax.scatter(reg, acc, s=ms**2, color=color, marker=marker, edgecolors="black", linewidth=0.7, label=m_label, zorder=4)
-            offset_y = 2.2 if acc < 93 else -4.2
-            offset_x = 0.6
-            ax.annotate(
-                f"{m_label.split(' ')[0]}\n({acc:.0f}% / {para:.0f}%p)",
-                (reg, acc),
-                xytext=(reg + offset_x, acc + offset_y),
-                fontsize=8,
-                color=color,
-                fontweight="bold" if "Online" in m_label else "normal",
+            r = data[key][m_key]
+            acc, acc_sd = r["acc_mean"], r["acc_std"]
+            reg, reg_sd = r["reg_mean"], r["reg_std"]
+            ms = 12 if marker == "*" else 8
+            ax.errorbar(
+                reg, acc, xerr=reg_sd, yerr=acc_sd,
+                fmt=marker, color=color, ecolor=color, elinewidth=1.1, capsize=3,
+                markersize=ms, markeredgecolor="black", markeredgewidth=0.7, label=m_label, zorder=4,
             )
 
         ax.set_title(title)
         ax.set_xlabel("Unrelated Regressions (/100)  → better (fewer)")
         ax.set_ylabel("B = 100 Retention Accuracy (%)  ↑ better")
         ax.invert_xaxis()
-        ax.set_ylim(58, 102)
-        ax.set_xlim(36, 5)
+        ax.set_ylim(64, 100)
+        ax.set_xlim(36, 3)
 
-    axes[0].legend(loc="lower left", fontsize=8.5)
-    fig.suptitle("B = 100 Sequential Continual Edits (Zero Replay): Online $C^{-1}$-LoRA Sweeps EWC & KL-LoRA", fontsize=12.2, fontweight="bold")
+    axes[0].legend(loc="lower left", fontsize=8.3)
+    fig.suptitle("3-Seed Matched-Cap (3%) B = 100 Sequential Edits: Input-Space $C^{-1}$ + KL Anchors", fontsize=12.0, fontweight="bold")
     fig.savefig(OUT_DIR / "fig2_continual_b100_baselines.png", dpi=200)
     plt.close(fig)
 
@@ -206,8 +199,65 @@ def make_fig3_lifelong_b1000_and_sft() -> None:
     plt.close(fig)
 
 
+def make_fig4_zsre_and_arc() -> None:
+    """Fig 4: ZsRE B = 100 continual editing + ARC-Easy general reasoning preservation."""
+    d = json.loads(Path("results/maintrack_zsre_reasoning.json").read_text())
+    base_arc = d["base_arc_easy"] * 100
+    ms = d["methods"]
+
+    order = [
+        ("lora_unconstrained_cap", "Std LoRA"),
+        ("lora_ewc_cap", "EWC\n(Fisher)"),
+        ("lora_kl_cap", "KL-LoRA"),
+        ("lora_c_inv_onl_cap", "Online $C^{-1}$\n(Ours)"),
+        ("lora_kl_c_inv_onl_cap", "KL + Online $C^{-1}$\n(Ours)"),
+    ]
+    labels = [lab for _, lab in order]
+    zsre_acc = [ms[k]["zsre_acc"] * 100 for k, _ in order]
+    zsre_para = [ms[k]["zsre_para"] * 100 for k, _ in order]
+    arc_acc = [ms[k]["arc_easy"] * 100 for k, _ in order]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.3), constrained_layout=True)
+    x = np.arange(len(labels))
+    w = 0.36
+
+    b1 = ax1.bar(x - w / 2, zsre_acc, width=w, label="ZsRE Recall", color="#2a9d8f", edgecolor="black", linewidth=0.6)
+    b2 = ax1.bar(x + w / 2, zsre_para, width=w, label="ZsRE Rephrase", color="#457b9d", edgecolor="black", linewidth=0.6)
+    ax1.set_title("ZsRE Continual Editing (B = 100, all cap = 3%)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=8.8)
+    ax1.set_ylabel("Accuracy (%)")
+    ax1.set_ylim(0, 92)
+    ax1.legend(loc="upper left", fontsize=8.5)
+    for bars in (b1, b2):
+        for bar in bars:
+            h = bar.get_height()
+            ax1.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.0f}%", ha="center", va="bottom", fontsize=8)
+
+    colors2 = ["#8d99ae", "#f4a261", "#457b9d", "#2a9d8f", "#1b4332"]
+    b3 = ax2.bar(x, arc_acc, width=0.55, color=colors2, edgecolor="black", linewidth=0.6)
+    ax2.axhline(base_arc, color="black", linestyle="--", linewidth=1.2, label=f"Unedited ARC-Easy ({base_arc:.1f}%)")
+    ax2.set_title("General Science Reasoning After 100 ZsRE Edits")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels(labels, fontsize=8.8)
+    ax2.set_ylabel("ARC-Easy (200) Accuracy (%)")
+    ax2.set_ylim(0, 92)
+    ax2.legend(loc="upper left", fontsize=8.5)
+    for bar in b3:
+        h = bar.get_height()
+        if h > 70:
+            ax2.text(bar.get_x() + bar.get_width() / 2, h - 5.5, f"{h:.1f}%", ha="center", va="top", fontsize=8.5, fontweight="bold", color="white")
+        else:
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + 1.5, f"{h:.1f}%", ha="center", va="bottom", fontsize=8.2)
+
+    fig.suptitle("Second Benchmark (ZsRE) & General Reasoning Preservation (ARC-Easy) on Llama-3.2-3B", fontsize=12.2, fontweight="bold")
+    fig.savefig(OUT_DIR / "fig4_zsre_and_arc_easy.png", dpi=200)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_fig1_cross_family_procrustes()
     make_fig2_continual_b100()
     make_fig3_lifelong_b1000_and_sft()
-    print("Generated 3 figures in figures/")
+    make_fig4_zsre_and_arc()
+    print("Generated 4 figures in figures/")

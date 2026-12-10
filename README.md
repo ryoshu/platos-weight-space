@@ -4,7 +4,7 @@
 
 This repository tests whether a cross-model orthogonal Procrustes map (*Plato's Key*) can be folded into permanent, zero-gradient MLP weight edits across different LLM families (`Qwen` → `Llama`, `Qwen` → `Gemma`) without the cross-family regression collapse of plain ridge *Rotation Edits*.
 
-- **Write-up:** [draft.md](draft.md)
+- **Write-up:** [draft.md](draft.md) | **LaTeX paper:** [paper/main.tex](paper/main.tex)
 - **Research brief:** [brief.md](brief.md)
 - **Continual learning roadmap:** [NEXT_STEPS.md](NEXT_STEPS.md)
 
@@ -31,7 +31,10 @@ Tested on CounterFact across 3 model families (layers `6–10`, 22–38% depth, 
 **Takeaways:**
 1. Multi-layer Procrustes → MEMIT ($C^{-1}$ + 3% Frobenius norm cap) beats single-layer *Plato's Key* **2×–6×** on dark-memory rescue and cuts cross-family regressions **3.5×–20×** vs. Ide-style ridge.
 2. Zero-gradient Procrustes editing rescues **only dark memories** (`0%` on truly absent facts at safe scales, confirming *Edits Without Abilities*).
-3. **Continual $C^{-1}$-LoRA (`B = 100` → `B = 1,000` sequential edits, zero replay buffer):** Plugging the same WikiText-2 covariance inverse + 3% norm cap + online Sherman-Morrison update into rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) sweeps Standard LoRA, EWC (Fisher diagonal), and KL-regularized LoRA at `B = 100` (**96% / 84% / 13 Reg** on `Llama-3.2-3B`; **92% / 81% / 11 Reg** on `Gemma-2-2B`), and scales to **`B = 1,000`** on `Llama-3.2-3B` with **`82%` oldest-50 retention** (+12 pts over AlphaEdit-LoRA), **no perplexity cliff** (`19.25` vs. `31.19`), and **0% decay** under downstream SFT (which heals PPL to `13.83`).
+3. **Continual $C^{-1}$-LoRA (3-seed matched-cap `B = 100`, `ZsRE` + `ARC-Easy`, and `B = 1,000` on both Llama & Gemma):**
+   - **3-seed `B = 100` (all `cap = 3%`):** `KL + Online C^{-1}-LoRA` wins every metric on both `Llama-3.2-3B` (**93.0 ± 1.0% Acc / 87.3 ± 1.2% Para / 11.7 ± 7.5 Reg**) and `Gemma-2-2B` (**93.7 ± 1.2% Acc / 83.7 ± 3.2% Para / 8.7 ± 2.3 Reg**).
+   - **Second benchmark (`ZsRE` `B = 100`) + general reasoning (`ARC-Easy`):** Standalone `Online C^{-1}-LoRA` gets **76% ZsRE recall / 58% rephrase** (+34 pts over KL-LoRA) and preserves **76.5% ARC-Easy** (base `79.5%`, vs. `57.5%` KL-LoRA and `34.5%` Standard LoRA).
+   - **3-order commutativity & `B = 1,000` + `+SFT`:** Cuts functional JS divergence across reversed/shuffled edit orders by **1.83×** (Llama) and **3.45×** (Gemma), avoids hard AlphaEdit's `B = 1,000` perplexity cliff (`19.25` vs `31.19` on Llama; `123.0` vs `1,875.3` on Gemma), and suffers **0.0% Edits Decay** under downstream WikiText-2 SFT (which heals PPL to `13.83` / `17.67`).
 
 ---
 
@@ -87,7 +90,10 @@ platos-weight-space/
 │   ├── run_continual_baselines.py           # B = 100 head-to-head: Standard LoRA vs. EWC vs. KL-LoRA vs. capped C^-1-LoRA
 │   ├── run_b500_and_decay.py                # B = 500 & B = 1,000 lifelong wall + WikiText-2 PPL + downstream SFT Edits Decay
 │   ├── run_commutativity_and_matched_cap.py # Matched 3% cap ablation (B = 100) + 3-order path-dependence / commutativity test
-│   └── make_figures.py                      # Generates publication figures in figures/ from results/*.json
+│   ├── run_maintrack_b100_3seed.py          # 3-seed matched-cap B = 100 benchmark (Llama & Gemma + KL+C^-1 hybrid)
+│   ├── run_maintrack_gemma_b1000_comm.py    # Gemma-2-2B 3-order commutativity + B = 1,000 & post-SFT Edits Decay
+│   ├── run_maintrack_zsre_reasoning.py      # ZsRE B = 100 continual editing + ARC-Easy (200) reasoning preservation
+│   └── make_figures.py                      # Generates 4 publication figures in figures/ from results/*.json
 └── tests/
     └── test_core.py               # Synthetic math unit tests
 ```

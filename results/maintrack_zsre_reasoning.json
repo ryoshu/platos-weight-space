@@ -1,0 +1,46 @@
+{
+  "base_arc_easy": 0.795,
+  "base_wikitext_ppl": 10.18,
+  "methods": {
+    "lora_unconstrained_cap": {
+      "zsre_acc": 0.3,
+      "zsre_para": 0.22,
+      "cf_regs": 15,
+      "arc_easy": 0.345,
+      "wikitext_ppl": 12.44,
+      "edit_sec": 42.7
+    },
+    "lora_ewc_cap": {
+      "zsre_acc": 0.21,
+      "zsre_para": 0.17,
+      "cf_regs": 8,
+      "arc_easy": 0.45,
+      "wikitext_ppl": 13.12,
+      "edit_sec": 44.0
+    },
+    "lora_kl_cap": {
+      "zsre_acc": 0.42,
+      "zsre_para": 0.3,
+      "cf_regs": 4,
+      "arc_easy": 0.575,
+      "wikitext_ppl": 10.92,
+      "edit_sec": 85.5
+    },
+    "lora_c_inv_onl_cap": {
+      "zsre_acc": 0.76,
+      "zsre_para": 0.58,
+      "cf_regs": 2,
+      "arc_easy": 0.765,
+      "wikitext_ppl": 10.38,
+      "edit_sec": 77.5
+    },
+    "lora_kl_c_inv_onl_cap": {
+      "zsre_acc": 0.72,
+      "zsre_para": 0.49,
+      "cf_regs": 4,
+      "arc_easy": 0.755,
+      "wikitext_ppl": 10.55,
+      "edit_sec": 121.0
+    }
+  }
+}

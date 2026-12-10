@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-Recent work has shown that independently trained large language models (LLMs) share geometrically compatible latent spaces: \emph{Plato's Key}~\citep{cheng2026platoskey} transfers factual activations across model families at inference time via orthogonal Procrustes alignment, while \emph{Rotation Edits}~\citep{ide2026rotation} writes rotated small-model edit diffs into MLP weights within a family but suffers severe regressions across families. We investigate whether Procrustes alignment from a \emph{frozen} donor can be folded into permanent, zero-gradient cross-family MLP weight edits without regressions, and how the same geometric conditioning behaves inside continual gradient-based LoRA. Across three model families (\texttt{Qwen2.5-7B} $\to$ \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B}) on CounterFact, we find: (1) replacing plain ridge regression with empirical MLP-key inverse covariance conditioning ($C^{-1}$) plus a 3\% relative Frobenius norm cap cuts cross-family regressions $3.5\times$--$20\times$ and beats single-layer \emph{Plato's Key} by $2\times$--$6\times$ on dark-memory rescue ($32\%$ vs.\ $16\%$ on Llama; $24\%$ vs.\ $4\%$ on Gemma), while rescuing $0\%$ of operationally absent facts ($\text{rank} > 50$); (2) when target text is available, 5-step rank-1 LoRA dominates single-fact recall ($100\%$ vs.\ $22.9\%$) and clean paraphrases ($68.6\%$ vs.\ $20.0\%$); and (3) plugging the same $C^{-1}$ operator with online Sherman--Morrison updates directly into continual rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) cuts functional path divergence across reversed/shuffled edit orders by $1.83\times$, avoids the $B=1{,}000$ perplexity exhaustion cliff of hard AlphaEdit null-space projection ($19.25$ vs.\ $31.19$ WikiText-2 PPL, $+12$ pts oldest-50 retention), and exhibits $0.0\%$ retention decay under downstream WikiText-2 SFT (which heals perplexity to $13.83$).
+Recent work has shown that independently trained large language models (LLMs) share geometrically compatible latent spaces: \emph{Plato's Key}~\citep{cheng2026platoskey} transfers factual activations across model families at inference time via orthogonal Procrustes alignment, while \emph{Rotation Edits}~\citep{ide2026rotation} writes rotated small-model edit diffs into MLP weights within a family but suffers severe regressions across families. We investigate whether Procrustes alignment from a \emph{frozen} donor can be folded into permanent, zero-gradient cross-family MLP weight edits without regressions, and how the same geometric conditioning behaves inside continual gradient-based LoRA. Across three model families (\texttt{Qwen2.5-7B} $\to$ \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B}) and two editing benchmarks (CounterFact and ZsRE) plus ARC-Easy science reasoning, we find: (1) empirical MLP-key inverse covariance conditioning ($C^{-1}$) plus a 3\% relative Frobenius norm cap cuts cross-family zero-gradient regressions $3.5\times$--$20\times$ and beats single-layer \emph{Plato's Key} by $2\times$--$6\times$ on dark-memory rescue ($32\%$ vs.\ $16\%$ on Llama; $24\%$ vs.\ $4\%$ on Gemma), while rescuing $0\%$ of operationally absent facts ($\text{rank} > 50$); (2) inside continual rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$ with online Sherman--Morrison updates and matched 3\% norm cap), combining $C^{-1}$ with KL anchors sweeps every baseline across 3 seeds at $B=100$ on both Llama ($93.0\pm 1.0\%$ Acc, $87.3\pm 1.2\%$ Para, $11.7\pm 7.5$ Reg) and Gemma ($93.7\pm 1.2\%$ Acc, $83.7\pm 3.2\%$ Para, $8.7\pm 2.3$ Reg); (3) on ZsRE ($B=100$), standalone Online $C^{-1}$-LoRA beats KL-LoRA by $+34$ pts on recall ($76\%$ vs.\ $42\%$) and preserves ARC-Easy reasoning ($76.5\%$ vs.\ $79.5\%$ base, whereas KL-LoRA drops to $57.5\%$ and Standard LoRA collapses to $34.5\%$); and (4) across both Llama and Gemma, Online $C^{-1}$-LoRA cuts functional path divergence across reversed/shuffled edit orders by $1.83\times$--$3.45\times$, avoids hard AlphaEdit null-space exhaustion at $B=1{,}000$ ($19.25$ vs.\ $31.19$ PPL on Llama; $123.0$ vs.\ $1{,}875.3$ PPL on Gemma; $+12$ to $+22$ pts oldest-50 retention), and exhibits $0.0\%$ retention decay under downstream WikiText-2 SFT (which heals perplexity to $13.83$ / $17.67$).
 \end{abstract}
 
 \section{Introduction}
@@ -157,34 +157,29 @@ Three clear conclusions emerge:
 
 In a secondary behavioral stress test transferring a 40-prompt anti-sycophancy direction from \texttt{Qwen2.5-7B}, $C^{-1}$ similarly cut regressions $\sim 10\times$ vs.\ ridge on \texttt{Gemma-2-2B} ($6/100$ vs.\ $64/100$) and matched inference-time steering on \texttt{Llama-3.2-3B} ($89.5\%$ resistance vs.\ $87.2\%$ unedited, $2/100$ regressions).
 
-\subsection{Continual Editing at $B = 100$ and Matched Norm-Cap Ablation}
-When scaling text-level rank-1 LoRA to $B = 100$ sequential missed facts without a replay buffer, unconstrained LoRA suffers severe forgetting (Table~\ref{tab:b100}, Figure~\ref{fig:fig2}). In our initial 5-way comparison (where only $C^{-1}$-LoRA used the 3\% norm cap), Online Sherman--Morrison $C^{-1}$-LoRA beat unconstrained LoRA, EWC (WikiText-2 Fisher diagonal), and KL-LoRA (16 WikiText-2 anchor distributions) across both \texttt{Llama-3.2-3B} ($96\%$ Acc / $84\%$ Para / $13$ Reg) and \texttt{Gemma-2-2B} ($92\%$ Acc / $81\%$ Para / $11$ Reg, preventing unconstrained LoRA's $82/100$ mid-run crash at $B = 25$) while running $1.65\times$ faster than KL-LoRA on Gemma.
+\subsection{Continual Editing at $B = 100$ (3-Seed Matched-Cap Benchmark)}
+When scaling text-level rank-1 LoRA to $B = 100$ sequential missed facts without a replay buffer, we apply an identical 3\% Frobenius norm cap ($\gamma = 0.03$) to \emph{every} method and evaluate 3 random seeds ($42, 43, 44$) across both \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B} (Table~\ref{tab:b100}, Figure~\ref{fig:fig2}).
 
 \begin{table}[t]
 \centering
-\caption{$B = 100$ sequential continual edits on \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B} (5 Adam steps/fact, zero replay buffer). Bottom block: matched 3\% Frobenius norm cap applied to \emph{all} baselines on \texttt{Llama-3.2-3B}.}
+\caption{3-seed matched-cap ($\gamma = 0.03$) $B = 100$ continual editing on CounterFact (5 Adam steps/fact, zero replay buffer, mean $\pm$ std across seeds 42--44).}
 \label{tab:b100}
 \small
 \begin{tabular}{llrrrr}
 \toprule
-Model / Setting & Method & B=100 Acc & Clean Para & Reg / 100 & Edit Time \\
+Model & Method (all cap 0.03) & B=100 Acc & Clean Para & Reg / 100 & Edit Time \\
 \midrule
-Llama-3.2-3B & Standard LoRA (uncapped) & 83.0\% & 75.0\% & 32 & 36.2s \\
-& EWC (Fisher diag, uncapped) & 85.0\% & 83.0\% & 21 & 71.5s \\
-& KL-LoRA (anchors, uncapped) & 84.0\% & 71.0\% & 25 & 67.6s \\
-& Static $C^{-1}$-LoRA (cap 0.03) & 71.0\% & 76.0\% & 22 & 45.1s \\
-& \textbf{Online $C^{-1}$-LoRA (cap 0.03)} & \textbf{96.0\%} & \textbf{84.0\%} & \textbf{13} & 66.7s \\
+Llama-3.2-3B & Standard LoRA & $82.7 \pm 1.5\%$ & $74.0 \pm 3.6\%$ & $28.7 \pm 3.1$ & 43.0s \\
+& EWC (Fisher diag) & $88.3 \pm 6.5\%$ & $77.7 \pm 5.9\%$ & $21.7 \pm 8.6$ & 45.1s \\
+& KL-LoRA (anchors) & $90.7 \pm 2.3\%$ & $84.7 \pm 3.1\%$ & $15.0 \pm 7.5$ & 84.7s \\
+& Online $C^{-1}$-LoRA & $90.0 \pm 7.0\%$ & $80.3 \pm 3.1\%$ & $17.0 \pm 2.6$ & 71.7s \\
+& \textbf{KL + Online $C^{-1}$-LoRA} & $\mathbf{93.0 \pm 1.0\%}$ & $\mathbf{87.3 \pm 1.2\%}$ & $\mathbf{11.7 \pm 7.5}$ & 123.5s \\
 \midrule
-Gemma-2-2B & Standard LoRA (uncapped) & 72.0\% & 65.0\% & 28 & 27.8s \\
-& EWC (Fisher diag, uncapped) & 66.0\% & 58.0\% & 28 & 30.8s \\
-& KL-LoRA (anchors, uncapped) & 83.0\% & 66.0\% & 26 & 104.2s \\
-& Static $C^{-1}$-LoRA (cap 0.03) & 83.0\% & 78.0\% & \textbf{9} & 56.4s \\
-& \textbf{Online $C^{-1}$-LoRA (cap 0.03)} & \textbf{92.0\%} & \textbf{81.0\%} & 11 & 63.0s \\
-\midrule
-Llama-3.2-3B & Standard LoRA (cap 0.03) & 83.0\% & 75.0\% & 32 & 42.0s \\
-\emph{(matched cap)} & EWC (Fisher diag, cap 0.03) & 82.0\% & 71.0\% & 31 & 45.1s \\
-& \textbf{KL-LoRA (anchors, cap 0.03)} & \textbf{92.0\%} & \textbf{88.0\%} & \textbf{7} & 84.2s \\
-& Online $C^{-1}$-LoRA (cap 0.03) & 82.0\% & 77.0\% & 19 & 72.3s \\
+Gemma-2-2B & Standard LoRA & $78.0 \pm 9.6\%$ & $68.0 \pm 9.5\%$ & $19.3 \pm 8.1$ & 34.8s \\
+& EWC (Fisher diag) & $78.0 \pm 7.0\%$ & $69.7 \pm 10.3\%$ & $20.0 \pm 9.5$ & 38.2s \\
+& KL-LoRA (anchors) & $86.0 \pm 1.0\%$ & $73.3 \pm 4.6\%$ & $14.3 \pm 3.8$ & 72.2s \\
+& Online $C^{-1}$-LoRA & $89.3 \pm 7.2\%$ & $79.3 \pm 13.3\%$ & $11.0 \pm 6.2$ & 73.5s \\
+& \textbf{KL + Online $C^{-1}$-LoRA} & $\mathbf{93.7 \pm 1.2\%}$ & $\mathbf{83.7 \pm 3.2\%}$ & $\mathbf{8.7 \pm 2.3}$ & 116.2s \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -192,51 +187,85 @@ Llama-3.2-3B & Standard LoRA (cap 0.03) & 83.0\% & 75.0\% & 32 & 42.0s \\
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig2_continual_b100_baselines.png}
-  \caption{$B = 100$ sequential continual edits across \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B} (zero replay buffer).}
+  \caption{3-seed matched-cap ($\gamma = 0.03$) $B = 100$ sequential continual edits across \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B}. Input-space $C^{-1}$ and output-space KL anchors are strictly complementary, with the hybrid winning every metric on both architectures.}
   \label{fig:fig2}
 \end{figure}
 
-Crucially, the matched-cap ablation (Table~\ref{tab:b100}, bottom) reveals that while a 3\% Frobenius cap does not rescue Standard LoRA ($32$ reg) or EWC ($31$ reg), \textbf{pairing the 3\% cap with KL-LoRA} improves KL-LoRA substantially ($92\% / 88\% / 7$ reg, at higher compute cost). Single-seed variance on Online $C^{-1}$-LoRA ($96\% / 13$ reg vs.\ $82\% / 19$ reg across RNG streams) further motivates multi-order evaluation.
+Input-space geometry (Online $C^{-1}$) and output-space regularization (KL anchors) are strictly complementary: standalone Online $C^{-1}$-LoRA beats KL-LoRA across all three metrics on \texttt{Gemma-2-2B} ($89.3\%$ vs.\ $86.0\%$ Acc, $11.0$ vs.\ $14.3$ Reg) and matches it faster on \texttt{Llama-3.2-3B} with $3\times$ tighter regression variance ($\pm 2.6$ vs.\ $\pm 7.5$), while the combined \textbf{KL + Online $C^{-1}$-LoRA} wins every single metric on both architectures ($93.0\%$ / $93.7\%$ Acc, $87.3\%$ / $83.7\%$ Para, $11.7$ / $8.7$ Reg).
 
-\subsection{Path Dependence and Functional Commutativity}
-To test whether continual learning operators commute across edit histories ($E_{\pi_1}(W) \approx E_{\pi_2}(W)$), we applied the \emph{exact same} 50 facts on \texttt{Llama-3.2-3B} in three orderings (\texttt{forward}, \texttt{reversed}, and \texttt{shuffled}) with deterministic per-\texttt{case\_id} LoRA initialization and matched $\gamma = 0.03$ norm capping (Table~\ref{tab:comm}).
+\subsection{Second Benchmark (ZsRE) and General Reasoning Preservation (ARC-Easy)}
+To verify generalization beyond CounterFact and test whether 100 sequential edits corrupt general science reasoning, we ran $B = 100$ sequential ZsRE QA edits on \texttt{Llama-3.2-3B} (all with matched $\gamma = 0.03$ cap) and evaluated 200 zero-shot \texttt{ARC-Easy} multiple-choice questions (base $= 79.5\%$), 100 CounterFact regressions, and WikiText-2 PPL (Table~\ref{tab:zsre}, Figure~\ref{fig:fig4}).
 
 \begin{table}[t]
 \centering
-\caption{Path dependence across 3 permutations (\texttt{forward}, \texttt{reversed}, \texttt{shuffled}) of 50 facts on \texttt{Llama-3.2-3B} (all with matched $\gamma = 0.03$ cap).}
-\label{tab:comm}
+\caption{Second benchmark (ZsRE, $B = 100$ sequential edits) and general science reasoning preservation (ARC-Easy 200-question MC accuracy, base $= 79.5\%$; WT-PPL base $= 10.18$) on \texttt{Llama-3.2-3B} (all $\gamma = 0.03$ cap).}
+\label{tab:zsre}
 \small
 \begin{tabular}{lrrrrrr}
 \toprule
-Method (cap 0.03) & Acc (mean$\pm$sd) & Reg (mean$\pm$sd) & Fact Agree & Unrel Top-1 & JS Div ($\downarrow$) & Rel $\Delta W$ Diff \\
+Method (all cap 0.03) & ZsRE Acc & ZsRE Rephrase & CF Reg & ARC-Easy & WT-PPL & Sec \\
 \midrule
-Standard LoRA & $84.7 \pm 3.1\%$ & $25.3 \pm 11.7$ & 74.7\% & 62.7\% & 0.1716 & 1.298 \\
-AlphaEdit-LoRA & $87.3 \pm 3.1\%$ & $22.3 \pm 15.3$ & 82.7\% & 66.7\% & 0.1487 & 1.251 \\
-\textbf{Online $C^{-1}$-LoRA} & $\mathbf{92.7 \pm 3.1\%}$ & $\mathbf{18.0 \pm 5.0}$ & \textbf{88.0\%} & \textbf{75.3\%} & \textbf{0.0937} & \textbf{1.224} \\
+Standard LoRA & 30.0\% & 22.0\% & 15 & 34.5\% & 12.44 & 42.7s \\
+EWC (Fisher diag) & 21.0\% & 17.0\% & 8 & 45.0\% & 13.12 & 44.0s \\
+KL-LoRA (anchors) & 42.0\% & 30.0\% & 4 & 57.5\% & 10.92 & 85.5s \\
+\textbf{Online $C^{-1}$-LoRA} & \textbf{76.0\%} & \textbf{58.0\%} & \textbf{2} & \textbf{76.5\%} & \textbf{10.38} & 77.5s \\
+KL + Online $C^{-1}$-LoRA & 72.0\% & 49.0\% & 4 & 75.5\% & 10.55 & 121.0s \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Online Sherman--Morrison $C^{-1}$-LoRA cuts pairwise functional Jensen--Shannon divergence on held-out probes by \textbf{1.83$\times$} vs.\ Standard LoRA ($0.1716 \to 0.0937$) and \textbf{1.59$\times$} vs.\ AlphaEdit-LoRA, cuts regression standard deviation across permutations $2.3\times$--$3\times$ ($\pm 5.0$), and raises per-fact survival agreement to $88.0\%$. Notably, relative weight-space difference stays high ($1.224$) even as functional JS divergence drops nearly in half---different edit orders traverse distinct weight paths that converge toward a tighter functional equivalence class.
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig4_zsre_and_arc_easy.png}
+  \caption{ZsRE continual editing ($B = 100$) and ARC-Easy reasoning preservation on \texttt{Llama-3.2-3B}. Because ZsRE and ARC-Easy share the \texttt{Question:/Answer:} template, unconstrained LoRA, EWC, and WikiText-anchored KL-LoRA severely degrade ARC-Easy ($-22$ to $-45$ pts), whereas Online $C^{-1}$-LoRA retains $76.0\%$ ZsRE recall and $76.5\%$ ARC-Easy ($-3.0$ pts).}
+  \label{fig:fig4}
+\end{figure}
 
-\subsection{Scaling to $B = 1{,}000$ and Downstream SFT ``Edits Decay''}
-Finally, we scaled \texttt{Llama-3.2-3B} (base WikiText-2 PPL $= 10.18$) to $B = 500$ and $B = 1{,}000$ sequential unseen edits, followed immediately by 50 steps of downstream rank-8 WikiText-2 LoRA SFT (Table~\ref{tab:b1000}, Figure~\ref{fig:fig3}).
+Because ZsRE and ARC-Easy share the \texttt{Question:\ldots\textbackslash nAnswer:} format, Standard LoRA, EWC, and even WikiText-anchored KL-LoRA corrupt the \texttt{Answer:} representation across 100 sequential edits, collapsing ARC-Easy from $79.5\%$ down to $34.5\%$--$57.5\%$. Standalone \textbf{Online $C^{-1}$-LoRA} achieves \textbf{76.0\%} ZsRE recall ($+34$ pts over KL-LoRA), \textbf{58.0\%} rephrase accuracy ($1.9\times$ KL-LoRA), and preserves \textbf{76.5\%} ARC-Easy ($-3.0$ pts) and $10.38$ WT-PPL ($+0.20$).
+
+\subsection{Path Dependence and Functional Commutativity Across Both Architectures}
+To test whether continual learning operators commute across edit histories ($E_{\pi_1}(W) \approx E_{\pi_2}(W)$), we applied the \emph{exact same} 50 CounterFact facts in three orderings (\texttt{forward}, \texttt{reversed}, and \texttt{shuffled}) with deterministic per-\texttt{case\_id} LoRA initialization and matched $\gamma = 0.03$ cap on both \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B} (Table~\ref{tab:comm}).
 
 \begin{table}[t]
 \centering
-\caption{Lifelong scaling to $B = 500$ and $B = 1{,}000$ on \texttt{Llama-3.2-3B} (base WT-PPL $= 10.18$) and post-SFT ``Edits Decay'' (50 steps of downstream WikiText-2 rank-8 LoRA).}
+\caption{Path dependence across 3 permutations (\texttt{forward}, \texttt{reversed}, \texttt{shuffled}) of 50 facts on \texttt{Llama-3.2-3B} and \texttt{Gemma-2-2B} (all with matched $\gamma = 0.03$ cap).}
+\label{tab:comm}
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Model & Method (cap 0.03) & Acc (mean$\pm$sd) & Reg (mean$\pm$sd) & Fact Agree & Unrel Top-1 & JS Div ($\downarrow$) \\
+\midrule
+Llama-3.2-3B & Standard LoRA & $84.7 \pm 3.1\%$ & $25.3 \pm 11.7$ & 74.7\% & 62.7\% & 0.1716 \\
+& AlphaEdit-LoRA & $87.3 \pm 3.1\%$ & $22.3 \pm 15.3$ & 82.7\% & 66.7\% & 0.1487 \\
+& \textbf{Online $C^{-1}$-LoRA} & $\mathbf{92.7 \pm 3.1\%}$ & $\mathbf{18.0 \pm 5.0}$ & \textbf{88.0\%} & \textbf{75.3\%} & \textbf{0.0937} \\
+\midrule
+Gemma-2-2B & Standard LoRA & $74.0 \pm 8.0\%$ & $36.3 \pm 3.8$ & 70.7\% & 48.0\% & 0.2895 \\
+& AlphaEdit-LoRA & $84.0 \pm 5.3\%$ & $24.0 \pm 4.4$ & 78.7\% & 71.3\% & 0.1479 \\
+& \textbf{Online $C^{-1}$-LoRA} & $\mathbf{88.0 \pm 4.0\%}$ & $\mathbf{9.7 \pm 4.5}$ & \textbf{85.3\%} & \textbf{85.7\%} & \textbf{0.0839} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Online Sherman--Morrison $C^{-1}$-LoRA cuts pairwise functional Jensen--Shannon divergence by \textbf{1.83$\times$} on \texttt{Llama-3.2-3B} ($0.1716 \to 0.0937$) and \textbf{3.45$\times$} on \texttt{Gemma-2-2B} ($0.2895 \to 0.0839$), while raising unrelated top-1 prediction agreement across reversed/shuffled edit histories by $+12.6$ to $+37.7$ points.
+
+\subsection{Scaling to $B = 1{,}000$ and Downstream SFT ``Edits Decay'' Across Both Architectures}
+Finally, we scaled both \texttt{Llama-3.2-3B} (base WT-PPL $= 10.18$) and \texttt{Gemma-2-2B} (base WT-PPL $= 12.52$) to $B = 1{,}000$ sequential unseen edits, followed immediately by 50 steps of downstream rank-8 WikiText-2 LoRA SFT (Table~\ref{tab:b1000}, Figure~\ref{fig:fig3}).
+
+\begin{table}[t]
+\centering
+\caption{Lifelong scaling to $B = 1{,}000$ on \texttt{Llama-3.2-3B} (base PPL $= 10.18$) and \texttt{Gemma-2-2B} (base PPL $= 12.52$) plus post-SFT ``Edits Decay'' (50 steps of downstream WikiText-2 rank-8 LoRA).}
 \label{tab:b1000}
 \small
 \begin{tabular}{llrrrrrr}
 \toprule
-Horizon & Method & Old50 & OldPara & New50 & Reg/100 & WT-PPL & Post-SFT Old50 / PPL \\
+Model / Horizon & Method (cap 0.03) & Old50 & New50 & Reg/100 & WT-PPL & Post-SFT Old50 / PPL \\
 \midrule
-$B = 500$ & Standard LoRA & 60.0\% & 48.0\% & 100.0\% & 27 & 29.79 & 58.0\% / 12.09 \\
-& AlphaEdit-LoRA (cap 0.03) & 70.0\% & 70.0\% & 94.0\% & 23 & 17.00 & 74.0\% / 12.14 \\
-& \textbf{Online $C^{-1}$-LoRA (cap 0.03)} & \textbf{84.0\%} & \textbf{74.0\%} & 92.0\% & 25 & \textbf{16.93} & \textbf{84.0\%} / 13.36 \\
+Llama ($B=500$) & Standard LoRA & 60.0\% & 100.0\% & 27 & 29.79 & 58.0\% / 12.09 \\
+Llama ($B=1{,}000$) & AlphaEdit-LoRA & 70.0\% & 96.0\% & 19 & 31.19 & 70.0\% / 14.18 \\
+& \textbf{Online $C^{-1}$-LoRA} & \textbf{82.0\%} & \textbf{96.0\%} & \textbf{18} & \textbf{19.25} & \textbf{82.0\%} / \textbf{13.83} \\
 \midrule
-$B = 1{,}000$ & AlphaEdit-LoRA (cap 0.03) & 70.0\% & 70.0\% & 96.0\% & 19 & 31.19 & 70.0\% / 14.18 \\
-& \textbf{Online $C^{-1}$-LoRA (cap 0.03)} & \textbf{82.0\%} & \textbf{72.0\%} & \textbf{96.0\%} & \textbf{18} & \textbf{19.25} & \textbf{82.0\%} / \textbf{13.83} \\
+Gemma ($B=1{,}000$) & AlphaEdit-LoRA & 56.0\% & 96.0\% & 21 & 1875.33 & 58.0\% / 35.09 \\
+& \textbf{Online $C^{-1}$-LoRA} & \textbf{78.0\%} & \textbf{100.0\%} & \textbf{8} & \textbf{123.04} & \textbf{78.0\%} / \textbf{17.67} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -244,11 +273,11 @@ $B = 1{,}000$ & AlphaEdit-LoRA (cap 0.03) & 70.0\% & 70.0\% & 96.0\% & 19 & 31.1
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{fig3_lifelong_b1000_and_sft.png}
-  \caption{Scaling to $B = 1{,}000$ sequential edits and downstream SFT ``Edits Decay'' on \texttt{Llama-3.2-3B}. Hard AlphaEdit null-space projection hits a perplexity cliff at $B = 1{,}000$ ($31.19$), while soft Online $C^{-1}$-LoRA scales smoothly ($19.25$), retains $82\%$ of edits 1--50, and suffers $0.0\%$ decay under 50-step WikiText-2 SFT (which heals perplexity to $13.83$).}
+  \caption{Scaling to $B = 1{,}000$ sequential edits and downstream SFT ``Edits Decay'' on \texttt{Llama-3.2-3B}. Hard AlphaEdit null-space projection hits a perplexity cliff at $B = 1{,}000$ ($31.19$ on Llama; $1{,}875.3$ on Gemma), while soft Online $C^{-1}$-LoRA scales smoothly, retains $82\%$ / $78\%$ of edits 1--50, and suffers $0.0\%$ decay under 50-step WikiText-2 SFT (healing perplexity to $13.83$ / $17.67$).}
   \label{fig:fig3}
 \end{figure}
 
-Between $B = 750$ and $B = 1{,}000$, hard AlphaEdit null-space projection hits a clear exhaustion cliff ($18.81 \to 31.19$ PPL), whereas soft Online Sherman--Morrison $C^{-1}$-LoRA scales smoothly ($19.25$ PPL) while retaining \textbf{82.0\%} of edits 1--50 ($+12$ pts over AlphaEdit). Strikingly, 50 steps of downstream WikiText-2 SFT causes \textbf{0.0\% retention decay} ($82\% \to 82\%$ on Old50, $96\% \to 96\%$ on New50) while healing perplexity from $19.25 \to 13.83$ and lowering regressions ($18 \to 16$), suggesting a zero-replay ``wake--sleep'' continual learning loop.
+Across both architectures, hard AlphaEdit null-space projection hits severe exhaustion by $B = 1{,}000$ ($31.19$ PPL on Llama; $1{,}875.33$ PPL on Gemma), whereas soft Online Sherman--Morrison $C^{-1}$-LoRA retains \textbf{82.0\% / 78.0\%} of edits 1--50 ($+12$ to $+22$ pts over AlphaEdit), keeps regressions low ($18$ / $8$), and suffers \textbf{0.0\% retention decay} under 50 steps of unlabeled WikiText-2 SFT---which simultaneously heals perplexity back down to $13.83$ on Llama and $17.67$ ($7\times$ reduction) on Gemma.
 
 \section{Discussion, Safety Implications, and Limitations}
 
@@ -256,7 +285,7 @@ Between $B = 750$ and $B = 1{,}000$, hard AlphaEdit null-space projection hits a
 The same geometric orthogonality that lets 1,000 benign $C^{-1}$-LoRA edits survive downstream SFT with $0\%$ decay and low perplexity drift is dual-use: weight-space backdoors or poisoned facts injected into the low-variance $C^{-1}$ subspace would likely survive standard safety fine-tuning as well. Auditing open-weight checkpoints may therefore require probing low-variance MLP subspaces rather than relying on post-training SFT to overwrite hidden modifications.
 
 \paragraph{Limitations.}
-All experiments evaluate base models (\texttt{Qwen2.5-7B}, \texttt{Llama-3.2-3B}, \texttt{Gemma-2-2B}) on CounterFact factual recall; $B = 1{,}000$ and commutativity runs are currently on \texttt{Llama-3.2-3B} only. Extending $C^{-1}$-LoRA to instruct models, procedural/coding skills across all linear projections, multi-seed $B = 100$ benchmarks, and Sherman--Morrison downdating for conflicting belief revision are priority next steps.
+All experiments evaluate base models (\texttt{Qwen2.5-7B}, \texttt{Llama-3.2-3B}, \texttt{Gemma-2-2B}) at 2B--7B scale. Extending Online $C^{-1}$-LoRA to instruct-tuned models, larger parameter scales (27B--70B), procedural/coding skills across all linear projections, multi-cycle wake--sleep loops ($B \ge 2{,}000$), and Sherman--Morrison downdating for conflicting belief revision are priority next steps.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
