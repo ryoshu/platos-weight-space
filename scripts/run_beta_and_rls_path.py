@@ -138,6 +138,14 @@ def _eval_order_state(model, tok, facts_50, reg_facts, probe_prompts, orig_weigh
     return {"acc": sum(per_ok) / len(facts_50), "regs": regs, "per_ok": per_ok, "reg_top1": reg_top1, "probs": torch.stack(probs, dim=0)}, total_dw
 
 
+def _pair_rel_dw(dw1: dict[int, torch.Tensor], dw2: dict[int, torch.Tensor], layers: list[int]) -> float:
+    return statistics.mean(
+        float((dw1[l].double() - dw2[l].double()).norm().item())
+        / max(0.5 * (float(dw1[l].double().norm().item()) + float(dw2[l].double().norm().item())), 1e-12)
+        for l in layers
+    )
+
+
 def _summarize_3orders(run_states: list[dict], run_dws: list[dict], layers: list[int], n_reg: int) -> dict:
     accs = [s["acc"] * 100 for s in run_states]
     regs = [s["regs"] for s in run_states]
@@ -147,13 +155,7 @@ def _summarize_3orders(run_states: list[dict], run_dws: list[dict], layers: list
         f_ag.append(sum(int(a == b) for a, b in zip(si["per_ok"], sj["per_ok"])) / len(si["per_ok"]))
         t_ag.append(sum(int(a == b) for a, b in zip(si["reg_top1"], sj["reg_top1"])) / n_reg)
         js_v.append(_js_div(si["probs"], sj["probs"]))
-        dw_v.append(
-            statistics.mean(
-                float((run_dws[i][l] - run_dws[j][l]).norm().item())
-                / max(0.5 * (float(run_dws[i][l].norm().item()) + float(run_dws[j][l].norm().item())), 1e-8)
-                for l in layers
-            )
-        )
+        dw_v.append(_pair_rel_dw(run_dws[i], run_dws[j], layers))
     return {
         "acc_mean": statistics.mean(accs),
         "acc_std": statistics.stdev(accs),
@@ -200,6 +202,8 @@ def main() -> None:
             for l in layers:
                 w = model.model.layers[l].mlp.down_proj.weight
                 w.copy_(orig_weights[l].to(device=w.device, dtype=w.dtype))
+
+    covs = {l: torch.load(cache_dir / "cov" / f"cov_layer_{l}.pt", map_location="cpu", weights_only=True) for l in layers}
 
     out_path = Path("results/beta_and_rls_path.json")
     if args.rls_only and out_path.exists():
@@ -267,7 +271,6 @@ def main() -> None:
     # cancellation in P_inv, and report both float64-shadow and bf16-cast Rel dW.
     # =========================================================================
     print("\n================ PART 2: Simplified RLS Mechanism Probe (Float64) — Frozen vs. Dynamic Keys ================", flush=True)
-    covs = {l: torch.load(cache_dir / "cov" / f"cov_layer_{l}.pt", map_location="cpu", weights_only=True) for l in layers}
     base_c_inv_f64 = {}
     for l in layers:
         ci = prepare_covariance_op(covs[l], layer=l, mode="memit", ridge_lambda=1e-1, cache_dir=cache_dir / "cov_ops").c_inv
@@ -304,15 +307,6 @@ def main() -> None:
         M = torch.eye(50, dtype=torch.float64) + K.T @ PK
         X = torch.linalg.solve(M, PK.T)
         batch_dw_f64[l] = DV @ X
-
-    def _pair_rel_dw(dw1: dict[int, torch.Tensor], dw2: dict[int, torch.Tensor]) -> float:
-        d_sq, n1_sq, n2_sq = 0.0, 0.0, 0.0
-        for l in layers:
-            a, b = dw1[l].double(), dw2[l].double()
-            d_sq += float(((a - b) ** 2).sum().item())
-            n1_sq += float((a ** 2).sum().item())
-            n2_sq += float((b ** 2).sum().item())
-        return (d_sq ** 0.5) / max(0.5 * ((n1_sq ** 0.5) + (n2_sq ** 0.5)), 1e-12)
 
     rls_results: dict[str, dict] = {}
     print(f"{'RLS Mode':<22} | {'Acc (mean±sd)':>13} | {'Reg (mean±sd)':>13} | {'FactAgree':>9} | {'UnrelTop1':>9} | {'JS Div':>8} | {'dW(f64)':>7} | {'dW(bf16)':>8}")
@@ -354,11 +348,11 @@ def main() -> None:
                 _free()
 
         s = _summarize_3orders(run_states, run_dws_bf16, layers, len(splits.regression))
-        f64_pair_vals = [_pair_rel_dw(run_dws_f64[i], run_dws_f64[j]) for i, j in combinations(range(len(run_dws_f64)), 2)]
+        f64_pair_vals = [_pair_rel_dw(run_dws_f64[i], run_dws_f64[j], layers) for i, j in combinations(range(len(run_dws_f64)), 2)]
         s["rel_dw_f64_shadow"] = sum(f64_pair_vals) / len(f64_pair_vals)
         s["rel_dw_bf16_cast"] = s["rel_dw_noncommutativity"]
         if mode == "rls_frozen_keys":
-            s["max_err_vs_batch_f64"] = max(_pair_rel_dw(dw, batch_dw_f64) for dw in run_dws_f64)
+            s["max_err_vs_batch_f64"] = max(_pair_rel_dw(dw, batch_dw_f64, layers) for dw in run_dws_f64)
         rls_results[mode] = s
         print(
             f"{mode:<22} | {s['acc_mean']:5.1f}±{s['acc_std']:4.1f}% | {s['reg_mean']:5.1f}±{s['reg_std']:4.1f}  | "

@@ -61,9 +61,9 @@
       "unrel_top1_agreement": 1.0,
       "mean_js_div": 0.0,
       "rel_dw_noncommutativity": 0.0,
-      "rel_dw_f64_shadow": 3.7385548397920694e-12,
+      "rel_dw_f64_shadow": 3.3655553845185747e-12,
       "rel_dw_bf16_cast": 0.0,
-      "max_err_vs_batch_f64": 3.0010605227610592e-12
+      "max_err_vs_batch_f64": 2.737544860034964e-12
     },
     "rls_dynamic_keys": {
       "acc_mean": 62.666666666666664,
@@ -73,9 +73,9 @@
       "fact_agreement": 0.9866666666666667,
       "unrel_top1_agreement": 1.0,
       "mean_js_div": 0.00018272530966593573,
-      "rel_dw_noncommutativity": 0.3110919448618966,
-      "rel_dw_f64_shadow": 0.38769886055845787,
-      "rel_dw_bf16_cast": 0.3110919448618966
+      "rel_dw_noncommutativity": 0.3115056433760672,
+      "rel_dw_f64_shadow": 0.3086661202157163,
+      "rel_dw_bf16_cast": 0.3115056433760672
     }
   }
 }
