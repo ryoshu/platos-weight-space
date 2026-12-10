@@ -30,7 +30,7 @@ Tested on CounterFact across 3 model families (layers `6–10`, 22–38% depth, 
 **Takeaways:**
 1. Multi-layer Procrustes → MEMIT ($C^{-1}$ + 3% Frobenius norm cap) beats single-layer *Plato's Key* **2×–6×** on dark-memory rescue and cuts cross-family regressions **3.5×–20×** vs. Ide-style ridge.
 2. Zero-gradient Procrustes editing rescues **only dark memories** (`0%` on truly absent facts at safe scales, confirming *Edits Without Abilities*).
-3. **Continual $C^{-1}$-LoRA (`B = 100` & `B = 500` sequential edits, zero replay buffer):** Plugging the same WikiText-2 covariance inverse + 3% norm cap + online Sherman-Morrison update into rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) sweeps Standard LoRA, EWC (Fisher diagonal), and KL-regularized LoRA at `B = 100` (**96% / 84% / 13 Reg** on `Llama-3.2-3B`; **92% / 81% / 11 Reg** on `Gemma-2-2B`), and scales to **`B = 500`** on `Llama-3.2-3B` with **`84%` oldest-50 retention** (+24 pts over LoRA, +14 pts over AlphaEdit-LoRA), **~2× lower WikiText-2 perplexity** (`16.93` vs `29.79`), and **0% decay** under downstream SFT.
+3. **Continual $C^{-1}$-LoRA (`B = 100` → `B = 1,000` sequential edits, zero replay buffer):** Plugging the same WikiText-2 covariance inverse + 3% norm cap + online Sherman-Morrison update into rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) sweeps Standard LoRA, EWC (Fisher diagonal), and KL-regularized LoRA at `B = 100` (**96% / 84% / 13 Reg** on `Llama-3.2-3B`; **92% / 81% / 11 Reg** on `Gemma-2-2B`), and scales to **`B = 1,000`** on `Llama-3.2-3B` with **`82%` oldest-50 retention** (+12 pts over AlphaEdit-LoRA), **no perplexity cliff** (`19.25` vs. `31.19`), and **0% decay** under downstream SFT (which heals PPL to `13.83`).
 
 ---
 
@@ -54,10 +54,9 @@ uv run python scripts/run_overnight.py
 # Run the cross-family anti-sycophancy behavioral transfer stress test
 uv run python scripts/run_behavior_transfer.py
 
-# Run batched edits, B=100 continual baselines (LoRA/EWC/KL/C^-1-LoRA), and B=500 + Edits Decay
-uv run python scripts/run_batched_edits.py
-uv run python scripts/run_continual_baselines.py
+# Run B=500 and B=1,000 lifelong wall + Edits Decay benchmarks
 uv run python scripts/run_b500_and_decay.py
+uv run python scripts/run_b500_and_decay.py --n-edits 1000 --methods lora_nullspace_cap_5s lora_c_inv_onl_cap_5s --output results/b1000_and_decay.json
 ```
 
 ---

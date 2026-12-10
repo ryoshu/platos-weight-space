@@ -17,6 +17,7 @@ Then runs 50 steps of downstream LoRA SFT on WikiText-2 ('Edits Decay' test) and
 
 from __future__ import annotations
 
+import argparse
 import gc
 import json
 import math
@@ -246,7 +247,17 @@ def _run_downstream_sft_decay(
     return apply_weight_deltas(model, deltas, max_norm_ratio=None)
 
 
+def parse_args() -> argparse.Namespace:
+    p = argparse.ArgumentParser(description="Lifelong sequential editing wall + downstream SFT Edits Decay.")
+    p.add_argument("--n-edits", type=int, default=500)
+    p.add_argument("--methods", nargs="+", default=["lora_unconstrained_5s", "lora_nullspace_cap_5s", "lora_c_inv_onl_cap_5s"])
+    p.add_argument("--checkpoints", type=int, nargs="+", default=None)
+    p.add_argument("--output", type=Path, default=Path("results/b500_and_decay.json"))
+    return p.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     device = get_device()
     cache_dir = Path("cache/qwen7b_llama3b")
     layers = [6, 7, 8, 9, 10]
@@ -254,8 +265,8 @@ def main() -> None:
     all_cf = load_counterfact(max_examples=None)
     splits = load_splits(cache_dir / "splits.json")
     exclude_ids = {f.case_id for f in splits.regression}
-    facts_500 = _select_missed_facts(all_cf, cache_dir / "recipient_recall.json", exclude_ids, n=500, seed=42)
-    print(f"Loaded {len(facts_500)} unseen missed facts + {len(splits.regression)} regression facts.", flush=True)
+    facts_seq = _select_missed_facts(all_cf, cache_dir / "recipient_recall.json", exclude_ids, n=args.n_edits, seed=42)
+    print(f"Loaded {len(facts_seq)} unseen missed facts + {len(splits.regression)} regression facts.", flush=True)
 
     model, tok = load_model_and_tokenizer("unsloth/Llama-3.2-3B", device)
     for p in model.parameters():
@@ -287,12 +298,12 @@ def main() -> None:
         assert proj is not None
         null_mats[l] = proj.to(device)
 
-    checkpoints = [1, 25, 50, 100, 200, 300, 400, 500]
-    methods = [
-        "lora_unconstrained_5s",
-        "lora_nullspace_cap_5s",
-        "lora_c_inv_onl_cap_5s",
-    ]
+    checkpoints = args.checkpoints or (
+        [1, 25, 50, 100, 200, 300, 400, 500]
+        if args.n_edits == 500
+        else [1, 50, 100, 250, 500, 750, args.n_edits]
+    )
+    methods = args.methods
 
     results: dict[str, dict] = {"base_wikitext_ppl": round(base_ppl, 2)}
     print(
@@ -325,7 +336,7 @@ def main() -> None:
         post_sft: dict = {}
 
         try:
-            for i, fact in enumerate(facts_500, start=1):
+            for i, fact in enumerate(facts_seq, start=1):
                 t0 = time.perf_counter()
                 dw, keys = _train_fact_lora(
                     model, tok, fact, layers, device, op_mats=op_mats, steps=5, lr=5e-3, capture_keys=online
@@ -340,11 +351,11 @@ def main() -> None:
                     torch.mps.empty_cache()
 
                 if i in checkpoints:
-                    res = _eval_checkpoint(model, tok, facts_500[:i], splits.regression, ppl_chunks, device)
+                    res = _eval_checkpoint(model, tok, facts_seq[:i], splits.regression, ppl_chunks, device)
                     res["edit_sec"] = round(edit_sec, 1)
                     rows.append(res)
                     print(
-                        f"{method:<24} | {i:>3d} | {res['oldest50_acc']*100:>5.1f}% | "
+                        f"{method:<24} | {i:>4d} | {res['oldest50_acc']*100:>5.1f}% | "
                         f"{res['latest50_acc']*100:>5.1f}% | {res['oldest50_para']*100:>6.1f}% | "
                         f"{res['regs']:>7d} | {res['wikitext_ppl']:>7.2f} | {edit_sec:>5.0f}s",
                         flush=True,
@@ -352,9 +363,9 @@ def main() -> None:
 
             # Part B: Edits Decay under 50 steps of downstream WikiText-2 rank-8 LoRA SFT
             _run_downstream_sft_decay(model, sft_chunks, layers, device, steps=50, rank=8, lr=2e-4)
-            post_sft = _eval_checkpoint(model, tok, facts_500, splits.regression, ppl_chunks, device)
+            post_sft = _eval_checkpoint(model, tok, facts_seq, splits.regression, ppl_chunks, device)
             print(
-                f"{method + ' (+SFT)':<24} | 500 | {post_sft['oldest50_acc']*100:>5.1f}% | "
+                f"{method + ' (+SFT)':<24} | {len(facts_seq):>4d} | {post_sft['oldest50_acc']*100:>5.1f}% | "
                 f"{post_sft['latest50_acc']*100:>5.1f}% | {post_sft['oldest50_para']*100:>6.1f}% | "
                 f"{post_sft['regs']:>7d} | {post_sft['wikitext_ppl']:>7.2f} |  +SFT",
                 flush=True,
@@ -370,9 +381,10 @@ def main() -> None:
             _free()
 
         results[method] = {"checkpoints": rows, "post_sft": post_sft, "total_edit_sec": round(edit_sec, 1)}
-        Path("results/b500_and_decay.json").write_text(json.dumps(results, indent=2))
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(results, indent=2))
 
-    print("\nSaved B=500 + Edits Decay results to results/b500_and_decay.json")
+    print(f"\nSaved B={len(facts_seq)} + Edits Decay results to {args.output}")
 
 
 if __name__ == "__main__":
