@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import argparse
 import gc
 import json
 import random
@@ -166,6 +167,10 @@ def _summarize_3orders(run_states: list[dict], run_dws: list[dict], layers: list
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rls-only", action="store_true", help="Keep existing beta_sweep_b50 and re-run only Part 2 in float64.")
+    args = parser.parse_args()
+
     device = get_device()
     cache_dir = Path("cache/qwen7b_llama3b")
     layers = [6, 7, 8, 9, 10]
@@ -196,140 +201,172 @@ def main() -> None:
                 w = model.model.layers[l].mlp.down_proj.weight
                 w.copy_(orig_weights[l].to(device=w.device, dtype=w.dtype))
 
-    # Eigendecompose C + reg*I once in float32 for the continuous beta family P_beta = (C + reg*I)^{-beta}
-    print("Eigendecomposing C + lambda*I across layers 6-10...", flush=True)
-    covs = {l: torch.load(cache_dir / "cov" / f"cov_layer_{l}.pt", map_location="cpu", weights_only=True) for l in layers}
-    eigs: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
-    for l in layers:
-        c = 0.5 * (covs[l].float() + covs[l].float().T)
-        reg = 1e-1 * max(float(torch.diag(c).mean().item()), 1e-6)
-        evals, evecs = torch.linalg.eigh(c + reg * torch.eye(c.shape[0]))
-        eigs[l] = (evals.clamp_min(1e-8), evecs)
+    out_path = Path("results/beta_and_rls_path.json")
+    if args.rls_only and out_path.exists():
+        beta_results = json.loads(out_path.read_text())["beta_sweep_b50"]
+        print("Loaded cached Part 1 (beta_sweep_b50) from results/beta_and_rls_path.json.", flush=True)
+    else:
+        # Eigendecompose C + reg*I once in float32 for the continuous beta family P_beta = (C + reg*I)^{-beta}
+        print("Eigendecomposing C + lambda*I across layers 6-10...", flush=True)
+        eigs: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+        for l in layers:
+            c = 0.5 * (covs[l].float() + covs[l].float().T)
+            reg = 1e-1 * max(float(torch.diag(c).mean().item()), 1e-6)
+            evals, evecs = torch.linalg.eigh(c + reg * torch.eye(c.shape[0]))
+            eigs[l] = (evals.clamp_min(1e-8), evecs)
 
-    # =========================================================================
-    # PART 1: Covariance Exponent Family beta in {0.0, 0.25, 0.5, 0.75, 1.0}
-    # =========================================================================
-    print("\n================ PART 1: Covariance Exponent Sweep P_beta = (C + reg I)^(-beta) ================", flush=True)
-    print(f"{'Beta':<10} | {'Acc (mean±sd)':>13} | {'Reg (mean±sd)':>13} | {'FactAgree':>9} | {'UnrelTop1':>9} | {'JS Div':>8} | {'Rel dW':>7}")
-    print("-" * 86)
+        # =========================================================================
+        # PART 1: Covariance Exponent Family beta in {0.0, 0.25, 0.5, 0.75, 1.0}
+        # =========================================================================
+        print("\n================ PART 1: Covariance Exponent Sweep P_beta = (C + reg I)^(-beta) ================", flush=True)
+        print(f"{'Beta':<10} | {'Acc (mean±sd)':>13} | {'Reg (mean±sd)':>13} | {'FactAgree':>9} | {'UnrelTop1':>9} | {'JS Div':>8} | {'Rel dW':>7}")
+        print("-" * 86)
 
-    beta_results: dict[str, dict] = {}
-    for beta in (0.0, 0.25, 0.5, 0.75, 1.0):
-        if beta == 0.0:
-            op_mats = None
-        else:
-            op_mats = {}
-            for l in layers:
-                evals, evecs = eigs[l]
-                p_mat = (evecs * evals.pow(-beta).unsqueeze(0)) @ evecs.T
-                scale = float(torch.diag(p_mat).mean().item())
-                op_mats[l] = (p_mat / max(scale, 1e-8)).to(device)
+        beta_results = {}
+        for beta in (0.0, 0.25, 0.5, 0.75, 1.0):
+            if beta == 0.0:
+                op_mats = None
+            else:
+                op_mats = {}
+                for l in layers:
+                    evals, evecs = eigs[l]
+                    p_mat = (evecs * evals.pow(-beta).unsqueeze(0)) @ evecs.T
+                    scale = float(torch.diag(p_mat).mean().item())
+                    op_mats[l] = (p_mat / max(scale, 1e-8)).to(device)
 
-        run_states, run_dws = [], []
-        for _, perm in orders:
-            try:
-                for idx_50 in perm:
-                    fact = facts_50[idx_50]
-                    dw = _train_fact_lora(model, tok, fact, layers, device, op_mats=op_mats, steps=5, lr=5e-3, fact_seed=1000 + fact.case_id)
-                    apply_weight_deltas(model, dw, max_norm_ratio=0.03)
-                st, td = _eval_order_state(model, tok, facts_50, splits.regression, probe_prompts, orig_weights, layers, device)
-                run_states.append(st)
-                run_dws.append(td)
-            finally:
-                restore_orig()
+            run_states, run_dws = [], []
+            for _, perm in orders:
+                try:
+                    for idx_50 in perm:
+                        fact = facts_50[idx_50]
+                        dw = _train_fact_lora(model, tok, fact, layers, device, op_mats=op_mats, steps=5, lr=5e-3, fact_seed=1000 + fact.case_id)
+                        apply_weight_deltas(model, dw, max_norm_ratio=0.03)
+                    st, td = _eval_order_state(model, tok, facts_50, splits.regression, probe_prompts, orig_weights, layers, device)
+                    run_states.append(st)
+                    run_dws.append(td)
+                finally:
+                    restore_orig()
+                    _free()
+
+            if op_mats is not None:
+                del op_mats
                 _free()
 
-        if op_mats is not None:
-            del op_mats
-            _free()
-
-        s = _summarize_3orders(run_states, run_dws, layers, len(splits.regression))
-        beta_results[f"beta_{beta:.2f}"] = s
-        print(
-            f"{beta:<10.2f} | {s['acc_mean']:5.1f}±{s['acc_std']:4.1f}% | {s['reg_mean']:5.1f}±{s['reg_std']:4.1f}  | "
-            f"{s['fact_agreement']*100:>8.1f}% | {s['unrel_top1_agreement']*100:>8.1f}% | "
-            f"{s['mean_js_div']:>8.4f} | {s['rel_dw_noncommutativity']:>7.3f}",
-            flush=True,
-        )
+            s = _summarize_3orders(run_states, run_dws, layers, len(splits.regression))
+            beta_results[f"beta_{beta:.2f}"] = s
+            print(
+                f"{beta:<10.2f} | {s['acc_mean']:5.1f}±{s['acc_std']:4.1f}% | {s['reg_mean']:5.1f}±{s['reg_std']:4.1f}  | "
+                f"{s['fact_agreement']*100:>8.1f}% | {s['unrel_top1_agreement']*100:>8.1f}% | "
+                f"{s['mean_js_div']:>8.4f} | {s['rel_dw_noncommutativity']:>7.3f}",
+                flush=True,
+            )
 
     # =========================================================================
-    # PART 2: RLSEdit-style Cumulative RLS — Frozen Keys vs. Dynamic Keys
+    # PART 2: Simplified RLS Mechanism Probe — Frozen Keys vs. Dynamic Keys
+    # Run exact float64 Sherman-Morrison updates on CPU to eliminate float32
+    # cancellation in P_inv, and report both float64-shadow and bf16-cast Rel dW.
     # =========================================================================
-    print("\n================ PART 2: RLSEdit Cumulative RLS — Frozen Keys vs. Dynamic Keys ================", flush=True)
-    # Precompute base_c_inv (scaled so lambda_rls balances preservation vs acquisition)
-    base_c_inv = {}
+    print("\n================ PART 2: Simplified RLS Mechanism Probe (Float64) — Frozen vs. Dynamic Keys ================", flush=True)
+    covs = {l: torch.load(cache_dir / "cov" / f"cov_layer_{l}.pt", map_location="cpu", weights_only=True) for l in layers}
+    base_c_inv_f64 = {}
     for l in layers:
         ci = prepare_covariance_op(covs[l], layer=l, mode="memit", ridge_lambda=1e-1, cache_dir=cache_dir / "cov_ops").c_inv
         assert ci is not None
-        base_c_inv[l] = ci.float().to(device)
+        base_c_inv_f64[l] = ci.cpu().double()
 
     # Obtain isolated target shifts v_i^* = W_0 k_i(W_0) + delta_v_i on the UNEDITED model W_0
     print("Precomputing frozen keys k_i(W_0) and target outputs v_i^* for 50 facts...", flush=True)
-    frozen_keys: list[dict[int, torch.Tensor]] = []
-    target_v_star: list[dict[int, torch.Tensor]] = []
+    frozen_keys_f64: list[dict[int, torch.Tensor]] = []
+    target_v_star_f64: list[dict[int, torch.Tensor]] = []
+    target_dv_f64: list[dict[int, torch.Tensor]] = []
     for fact in facts_50:
         k0 = _extract_keys_single(model, tok, fact, layers, device)
         dw0 = _train_fact_lora(model, tok, fact, layers, device, op_mats=None, steps=5, lr=5e-3, fact_seed=1000 + fact.case_id)
-        v_star = {}
+        v_star, dv_map = {}, {}
         with torch.no_grad():
             for l in layers:
-                # Target output vector v_i^* = (W_0 + dw0) k_0
-                w0_k = orig_weights[l].float() @ k0[l]
-                dv = dw0[l].float() @ k0[l]
-                v_star[l] = (w0_k + dv).to(device)
-        frozen_keys.append({l: k0[l].to(device) for l in layers})
-        target_v_star.append(v_star)
+                k0_d = k0[l].cpu().double()
+                w0_k = orig_weights[l].double() @ k0_d
+                dv = dw0[l].double() @ k0_d
+                v_star[l] = w0_k + dv
+                dv_map[l] = dv
+        frozen_keys_f64.append({l: k0[l].cpu().double() for l in layers})
+        target_v_star_f64.append(v_star)
+        target_dv_f64.append(dv_map)
+
+    # Exact float64 batch least-squares solve for verification of frozen-key control
+    batch_dw_f64: dict[int, torch.Tensor] = {}
+    for l in layers:
+        P0 = base_c_inv_f64[l] / 0.05
+        K = torch.stack([frozen_keys_f64[i][l] for i in range(50)], dim=1)
+        DV = torch.stack([target_dv_f64[i][l] for i in range(50)], dim=1)
+        PK = P0 @ K
+        M = torch.eye(50, dtype=torch.float64) + K.T @ PK
+        X = torch.linalg.solve(M, PK.T)
+        batch_dw_f64[l] = DV @ X
+
+    def _pair_rel_dw(dw1: dict[int, torch.Tensor], dw2: dict[int, torch.Tensor]) -> float:
+        d_sq, n1_sq, n2_sq = 0.0, 0.0, 0.0
+        for l in layers:
+            a, b = dw1[l].double(), dw2[l].double()
+            d_sq += float(((a - b) ** 2).sum().item())
+            n1_sq += float((a ** 2).sum().item())
+            n2_sq += float((b ** 2).sum().item())
+        return (d_sq ** 0.5) / max(0.5 * ((n1_sq ** 0.5) + (n2_sq ** 0.5)), 1e-12)
 
     rls_results: dict[str, dict] = {}
-    print(f"{'RLS Mode':<22} | {'Acc (mean±sd)':>13} | {'Reg (mean±sd)':>13} | {'FactAgree':>9} | {'UnrelTop1':>9} | {'JS Div':>8} | {'Rel dW':>7}")
-    print("-" * 98)
+    print(f"{'RLS Mode':<22} | {'Acc (mean±sd)':>13} | {'Reg (mean±sd)':>13} | {'FactAgree':>9} | {'UnrelTop1':>9} | {'JS Div':>8} | {'dW(f64)':>7} | {'dW(bf16)':>8}")
+    print("-" * 109)
 
     for mode in ("rls_frozen_keys", "rls_dynamic_keys"):
-        run_states, run_dws = [], []
+        run_states, run_dws_bf16, run_dws_f64 = [], [], []
         for _, perm in orders:
-            # Exact RLS inverse covariance P_0 = (C + reg*I)^{-1} / rls_alpha (weight=1.0 per fact)
-            p_mats = {l: (base_c_inv[l] / 0.05).clone() for l in layers}
-            # Maintain exact float32 shadow weights for clean RLS precision
-            w_shadow = {l: orig_weights[l].float().to(device) for l in layers}
+            p_mats = {l: (base_c_inv_f64[l] / 0.05).clone() for l in layers}
+            w_shadow = {l: orig_weights[l].double().clone() for l in layers}
             try:
                 for idx_50 in perm:
                     if mode == "rls_frozen_keys":
-                        k_cur = frozen_keys[idx_50]
+                        k_cur = frozen_keys_f64[idx_50]
                     else:
                         k_live = _extract_keys_single(model, tok, facts_50[idx_50], layers, device)
-                        k_cur = {l: k_live[l].to(device) for l in layers}
+                        k_cur = {l: k_live[l].cpu().double() for l in layers}
 
                     with torch.no_grad():
                         for l in layers:
                             k = k_cur[l]
-                            v_t = target_v_star[idx_50][l]
+                            v_t = target_v_star_f64[idx_50][l]
                             pk = p_mats[l] @ k
                             denom = 1.0 + float((k @ pk).item())
                             err = v_t - (w_shadow[l] @ k)
-                            # Exact RLS rank-1 weight update & Sherman-Morrison P update
                             w_shadow[l].addr_(err, pk, alpha=(1.0 / denom))
                             p_mats[l].addr_(pk, pk, alpha=-(1.0 / denom))
-                            # Sync live model weight
-                            model.model.layers[l].mlp.down_proj.weight.copy_(w_shadow[l].to(dtype=model.model.layers[l].mlp.down_proj.weight.dtype))
+                            # Sync live model weight (cast to model dtype, e.g. bfloat16)
+                            w_mod = model.model.layers[l].mlp.down_proj.weight
+                            w_mod.copy_(w_shadow[l].to(device=w_mod.device, dtype=w_mod.dtype))
 
-                st, td = _eval_order_state(model, tok, facts_50, splits.regression, probe_prompts, orig_weights, layers, device)
+                st, td_bf16 = _eval_order_state(model, tok, facts_50, splits.regression, probe_prompts, orig_weights, layers, device)
                 run_states.append(st)
-                run_dws.append(td)
+                run_dws_bf16.append(td_bf16)
+                run_dws_f64.append({l: (w_shadow[l] - orig_weights[l].double()) for l in layers})
             finally:
                 restore_orig()
                 del p_mats, w_shadow
                 _free()
 
-        s = _summarize_3orders(run_states, run_dws, layers, len(splits.regression))
+        s = _summarize_3orders(run_states, run_dws_bf16, layers, len(splits.regression))
+        f64_pair_vals = [_pair_rel_dw(run_dws_f64[i], run_dws_f64[j]) for i, j in combinations(range(len(run_dws_f64)), 2)]
+        s["rel_dw_f64_shadow"] = sum(f64_pair_vals) / len(f64_pair_vals)
+        s["rel_dw_bf16_cast"] = s["rel_dw_noncommutativity"]
+        if mode == "rls_frozen_keys":
+            s["max_err_vs_batch_f64"] = max(_pair_rel_dw(dw, batch_dw_f64) for dw in run_dws_f64)
         rls_results[mode] = s
         print(
             f"{mode:<22} | {s['acc_mean']:5.1f}±{s['acc_std']:4.1f}% | {s['reg_mean']:5.1f}±{s['reg_std']:4.1f}  | "
             f"{s['fact_agreement']*100:>8.1f}% | {s['unrel_top1_agreement']*100:>8.1f}% | "
-            f"{s['mean_js_div']:>8.4f} | {s['rel_dw_noncommutativity']:>7.3f}",
+            f"{s['mean_js_div']:>8.4f} | {s['rel_dw_f64_shadow']:>7.4f} | {s['rel_dw_bf16_cast']:>8.4f}",
             flush=True,
         )
 
-    out_path = Path("results/beta_and_rls_path.json")
     out_path.write_text(json.dumps({"beta_sweep_b50": beta_results, "rls_frozen_vs_dynamic_b50": rls_results}, indent=2))
     print(f"\nSaved to {out_path}")
 
