@@ -1,10 +1,11 @@
 # Plato's Weight-Space
 
-**Covariance-conditioned Procrustes weight editing for cross-model knowledge transfer.**
+**Functional Path Dependence in Large Language Models: Geometrically Constrained Continual Knowledge Editing**
 
-This repository tests whether a cross-model orthogonal Procrustes map (*Plato's Key*) can be folded into permanent, zero-gradient MLP weight edits across different LLM families (`Qwen` → `Llama`, `Qwen` → `Gemma`) without the cross-family regression collapse of plain ridge *Rotation Edits*.
+This repository investigates cross-model Procrustes weight editing (*Plato's Key* / *Rotation Edits*) and continual inverse-covariance-conditioned rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) across three model families (`Qwen`, `Llama`, `Gemma`), CounterFact, ZsRE (first-token and full-answer exact match), and ARC-Easy.
 
-- **Write-up:** [draft.md](draft.md) | **LaTeX paper:** [paper/main.tex](paper/main.tex)
+- **Preprint PDF:** [paper/main.pdf](paper/main.pdf) | **LaTeX source:** [paper/main.tex](paper/main.tex)
+- **Technical draft:** [draft.md](draft.md)
 - **Research brief:** [brief.md](brief.md)
 - **Continual learning roadmap:** [NEXT_STEPS.md](NEXT_STEPS.md)
 
@@ -33,8 +34,8 @@ Tested on CounterFact across 3 model families (layers `6–10`, 22–38% depth, 
 2. Zero-gradient Procrustes editing rescues **only dark memories** (`0%` on truly absent facts at safe scales, confirming *Edits Without Abilities*).
 3. **Continual $C^{-1}$-LoRA (3-seed matched-cap `B = 100`, `ZsRE` + `ARC-Easy`, and `B = 1,000` on both Llama & Gemma):**
    - **3-seed `B = 100` (all `cap = 3%`):** `KL + Online C^{-1}-LoRA` wins every metric on both `Llama-3.2-3B` (**93.0 ± 1.0% Acc / 87.3 ± 1.2% Para / 11.7 ± 7.5 Reg**) and `Gemma-2-2B` (**93.7 ± 1.2% Acc / 83.7 ± 3.2% Para / 8.7 ± 2.3 Reg**).
-   - **Second benchmark (`ZsRE` `B = 100`) + general reasoning (`ARC-Easy`):** Standalone `Online C^{-1}-LoRA` gets **76% ZsRE recall / 58% rephrase** (+34 pts over KL-LoRA) and preserves **76.5% ARC-Easy** (base `79.5%`, vs. `57.5%` KL-LoRA and `34.5%` Standard LoRA).
-   - **3-order commutativity & `B = 1,000` + `+SFT`:** Cuts functional JS divergence across reversed/shuffled edit orders by **1.83×** (Llama) and **3.45×** (Gemma), avoids hard AlphaEdit's `B = 1,000` perplexity cliff (`19.25` vs `31.19` on Llama; `123.0` vs `1,875.3` on Gemma), and suffers **0.0% Edits Decay** under downstream WikiText-2 SFT (which heals PPL to `13.83` / `17.67`).
+   - **Second benchmark (`ZsRE` `B = 100`) + general reasoning (`ARC-Easy`):** Standalone `Online C^{-1}-LoRA` gets **76% ZsRE 1st-token / 47% Full-Answer EM / 58% rephrase** (nearly **2×** KL-LoRA's `24%` Full-Answer EM and **+18 pts** over Static $C^{-1}$'s `29%`) and preserves **76.5% ARC-Easy** (base `79.5%`, vs. `57.5%` KL-LoRA and `34.5%` Standard LoRA). On CounterFact `B = 100`, 1st-token and Full-Answer EM were 100% identical.
+   - **Static vs. Online $C^{-1}$ & 3-order commutativity (`B = 50`) + `B = 1,000` + `+SFT`:** Static $C^{-1}$ drives the bulk of the functional commutativity gain (**1.62×–3.92×** lower JS divergence across reversed/shuffled edit orders), while Online Sherman–Morrison drives long-horizon and shared-template retention, avoids hard AlphaEdit's `B = 1,000` perplexity cliff (`19.25` vs `31.19` on Llama; `123.0` vs `1,875.3` on Gemma), and suffers **0.0% Edits Decay** under downstream WikiText-2 SFT (healing PPL to `13.83` / `17.67`).
 
 ---
 
@@ -93,6 +94,7 @@ platos-weight-space/
 │   ├── run_maintrack_b100_3seed.py          # 3-seed matched-cap B = 100 benchmark (Llama & Gemma + KL+C^-1 hybrid)
 │   ├── run_maintrack_gemma_b1000_comm.py    # Gemma-2-2B 3-order commutativity + B = 1,000 & post-SFT Edits Decay
 │   ├── run_maintrack_zsre_reasoning.py      # ZsRE B = 100 continual editing + ARC-Easy (200) reasoning preservation
+│   ├── run_v1_essentials.py                 # Static vs. Online C^-1 ablation + Full-Answer greedy EM on CounterFact & ZsRE
 │   └── make_figures.py                      # Generates 4 publication figures in figures/ from results/*.json
 └── tests/
     └── test_core.py               # Synthetic math unit tests

@@ -1,6 +1,6 @@
-# Closing the Plato's Key Loop: Covariance-Conditioned Procrustes Weight Editing Across Model Families (and Where It Stops)
+# Functional Path Dependence in Large Language Models: Geometrically Constrained Continual Knowledge Editing
 
-*December 10, 2026 — Reproducible on a single 48 GB Apple Silicon Mac, zero API cost.*
+*December 10, 2026 — See [paper/main.pdf](paper/main.pdf) for the formatted preprint (includes 3-seed matched-cap `B = 100`, `ZsRE` Full-Answer EM + `ARC-Easy`, `Gemma-2-2B` commutativity + `B = 1,000`, and Static vs. Online $C^{-1}$ ablations). Reproducible on a single 48 GB Apple Silicon Mac, zero API cost.*
 
 ---
 
