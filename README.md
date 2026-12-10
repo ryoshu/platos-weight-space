@@ -7,7 +7,6 @@ This repository investigates cross-model Procrustes weight editing (*Plato's Key
 - **Preprint PDF:** [paper/main.pdf](paper/main.pdf) | **LaTeX source:** [paper/main.tex](paper/main.tex)
 - **Technical draft:** [draft.md](draft.md)
 - **Research brief:** [brief.md](brief.md)
-- **Continual learning roadmap:** [NEXT_STEPS.md](NEXT_STEPS.md)
 
 ---
 
