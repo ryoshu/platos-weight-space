@@ -30,7 +30,7 @@ Tested on CounterFact across 3 model families (layers `6–10`, 22–38% depth, 
 **Takeaways:**
 1. Multi-layer Procrustes → MEMIT ($C^{-1}$ + 3% Frobenius norm cap) beats single-layer *Plato's Key* **2×–6×** on dark-memory rescue and cuts cross-family regressions **3.5×–20×** vs. Ide-style ridge.
 2. Zero-gradient Procrustes editing rescues **only dark memories** (`0%` on truly absent facts at safe scales, confirming *Edits Without Abilities*).
-3. **Continual $C^{-1}$-LoRA (`B = 100` sequential edits, zero replay buffer):** Plugging the same WikiText-2 covariance inverse + 3% norm cap + online Sherman-Morrison update into rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) sweeps Standard LoRA, EWC (Fisher diagonal), and KL-regularized LoRA on every metric — **96% Acc / 84% Clean Para / 13 Reg** on `Llama-3.2-3B` (vs. EWC `85%/83%/21`, KL `84%/71%/25`) and **92% Acc / 81% Clean Para / 11 Reg** on `Gemma-2-2B` (vs. EWC `66%/58%/28`, KL `83%/66%/26`), while running faster than KL-LoRA.
+3. **Continual $C^{-1}$-LoRA (`B = 100` & `B = 500` sequential edits, zero replay buffer):** Plugging the same WikiText-2 covariance inverse + 3% norm cap + online Sherman-Morrison update into rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) sweeps Standard LoRA, EWC (Fisher diagonal), and KL-regularized LoRA at `B = 100` (**96% / 84% / 13 Reg** on `Llama-3.2-3B`; **92% / 81% / 11 Reg** on `Gemma-2-2B`), and scales to **`B = 500`** on `Llama-3.2-3B` with **`84%` oldest-50 retention** (+24 pts over LoRA, +14 pts over AlphaEdit-LoRA), **~2× lower WikiText-2 perplexity** (`16.93` vs `29.79`), and **0% decay** under downstream SFT.
 
 ---
 
@@ -54,9 +54,10 @@ uv run python scripts/run_overnight.py
 # Run the cross-family anti-sycophancy behavioral transfer stress test
 uv run python scripts/run_behavior_transfer.py
 
-# Run batched multi-fact edits and B=100 continual baselines (Standard LoRA, EWC, KL-LoRA, C^-1-LoRA)
+# Run batched edits, B=100 continual baselines (LoRA/EWC/KL/C^-1-LoRA), and B=500 + Edits Decay
 uv run python scripts/run_batched_edits.py
 uv run python scripts/run_continual_baselines.py
+uv run python scripts/run_b500_and_decay.py
 ```
 
 ---
@@ -83,7 +84,8 @@ platos-weight-space/
 │   ├── run_batched_edits.py       # Simultaneous batched edits (B = 1, 5, 10, 25) via Woodbury MEMIT
 │   ├── run_cov_lora.py            # Cumulative C^-1-LoRA, AlphaEdit-LoRA, & Procrustes-init LoRA (B = 35)
 │   ├── run_cov_lora_scale.py      # B = 100 continual C^-1-LoRA & online Sherman-Morrison stress test
-│   └── run_continual_baselines.py # B = 100 head-to-head: Standard LoRA vs. EWC vs. KL-LoRA vs. capped C^-1-LoRA
+│   ├── run_continual_baselines.py # B = 100 head-to-head: Standard LoRA vs. EWC vs. KL-LoRA vs. capped C^-1-LoRA
+│   └── run_b500_and_decay.py      # B = 500 lifelong wall + WikiText-2 PPL + downstream SFT Edits Decay benchmark
 └── tests/
     └── test_core.py               # Synthetic math unit tests
 ```

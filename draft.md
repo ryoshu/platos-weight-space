@@ -22,7 +22,7 @@ We tested this across **three model families** (`Qwen/Qwen2.5-7B` → `Llama-3.2
 | Does $C^{-1}$ covariance conditioning fix *Rotation Edits*' cross-family collapse? | **Yes, dramatically:** **3.5×–20× fewer regressions** than ridge (`0.20` vs. `0.80` on Llama; `1.66` vs. `33.14` on Gemma). |
 | Can it inject genuinely absent facts? | **No** — `0.0%` on truly absent facts at safe scales across both pairs, cleanly confirming *Edits Without Abilities*. |
 | Does it beat 5-step text-level rank-1 LoRA? | **No on single-fact recall/paraphrases** (`22.9%` / `20.0%` vs. LoRA's `100%` / `68.6%`). **Yes on collateral damage** (`0.20` vs. `1.43–6.57` regressions) and label-free zero-gradient speed. |
-| What if we plug the same $C^{-1}$ operator + 3% cap directly into continual LoRA? | **Sweeps Standard LoRA, EWC, and KL-LoRA on every metric at `B = 100`:** `96% Acc / 84% Para / 13 Reg` on Llama-3.2-3B (vs. EWC `85%/83%/21`, KL `84%/71%/25`) and `92% Acc / 81% Para / 11 Reg` on Gemma-2-2B (vs. EWC `66%/58%/28`, KL `83%/66%/26`), faster than KL-LoRA and with zero replay buffer. |
+| What if we plug the same $C^{-1}$ operator + 3% cap directly into continual LoRA? | **Sweeps Standard LoRA, EWC, and KL-LoRA at `B = 100`** (`96% / 84% / 13 reg` on Llama; `92% / 81% / 11 reg` on Gemma) and scales to **`B = 500`** with **`84%` oldest-50 retention** (+24 pts over LoRA, +14 pts over AlphaEdit-LoRA), **~2× lower perplexity**, and **0% decay** under downstream SFT. |
 
 ---
 
@@ -146,6 +146,19 @@ On both model families, **Online Sherman-Morrison $C^{-1}$-LoRA + 3% norm cap** 
 - **~2×–2.5× fewer unrelated regressions** (`13` vs `21–32` on Llama; `11` vs `26–28` on Gemma, with static capped $C^{-1}$-LoRA hitting single-digit **`9/100`** on Gemma)
 - **Faster than KL-LoRA** (`63.0s` vs `104.2s` on Gemma-2-2B) because it needs zero extra anchor forward/backward passes. *(A Procrustes-initialized null-space variant also reached `94.3%` retention with `3/100` regressions across 35 cumulative facts in just 3 Adam steps.)*
 
+### 3.6 Scaling to `B = 500` Sequential Edits & Downstream SFT "Edits Decay"
+
+To test whether soft online spectral weighting avoids the null-space exhaustion reported for hard projection methods (*AlphaEdit*) at longer horizons — and whether edits survive downstream fine-tuning ("Edits Decay") — we scaled `Llama-3.2-3B` to **500 sequential unseen CounterFact edits** (base WikiText-2 PPL = `10.18`), tracking retention on the **oldest 50 edits** (`1–50`), **latest 50 edits** (`B-49..B`), and WikiText-2 perplexity, followed immediately by **50 steps of downstream rank-8 WikiText-2 LoRA SFT**:
+
+| Method | B=200 Old50 / PPL | B=400 Old50 / PPL | **B=500 Old50** | **B=500 OldPara** | **B=500 New50** | **B=500 WT-PPL** | **Post-SFT Old50 / OldPara / PPL** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `lora_unconstrained_5s` | 76% / **29.64** | 54% / **37.69** | 60.0% | 48.0% | 100% | **29.79** | 58.0% / 48.0% / 12.09 |
+| `lora_nullspace_cap_5s` *(AlphaEdit)* | 82% / 12.23 | 60% / 18.76 | 70.0% | 70.0% | 94% | 17.00 | 74.0% / 68.0% / 12.14 |
+| **`lora_c_inv_onl_cap_5s`** *(Ours)* | 70% / 13.90 | **84% / 15.16** | **84.0%** | **74.0%** | 92% | **16.93** | **84.0% / 78.0% / 13.36** |
+
+- **Long-horizon retention (+24 pts over LoRA, +14 pts over AlphaEdit-LoRA):** After 450 subsequent edits, `lora_c_inv_onl_cap_5s` retains **84.0%** of edits `1–50` and **74.0%** of their clean paraphrases, while Standard LoRA drops to `60.0%` / `48.0%` and its WikiText-2 perplexity spikes to `37.69`.
+- **Zero "Edits Decay" under downstream SFT:** 50 steps of downstream WikiText-2 LoRA SFT caused **0.0% retention loss** (`Old50: 84% → 84%`, `New50: 92% → 92%`), raised `OldPara` (`74% → 78%`), and healed `WT-PPL` from `16.93 → 13.36` — because $C^{-1}$-LoRA writes into the low-variance WikiText-2 subspace, keeping the 500 edits geometrically orthogonal to downstream language-modeling gradients.
+
 ---
 
 ## 4. Practical Takeaways & Limitations
@@ -172,6 +185,7 @@ uv run python scripts/run_overnight.py
 uv run python scripts/run_behavior_transfer.py
 uv run python scripts/run_batched_edits.py
 uv run python scripts/run_continual_baselines.py
+uv run python scripts/run_b500_and_decay.py
 ```
 
-Raw outputs: `results/killtest_results.json`, `results/sweep_results.json`, `results/sequential_eval.json`, `results/overnight_report.md`, `results/behavior_transfer.json`, `results/batched_edits.json`, `results/cov_lora.json`, `results/cov_lora_scale100.json`, and `results/continual_baselines.json`.
+Raw outputs: `results/killtest_results.json`, `results/sweep_results.json`, `results/sequential_eval.json`, `results/overnight_report.md`, `results/behavior_transfer.json`, `results/batched_edits.json`, `results/cov_lora.json`, `results/cov_lora_scale100.json`, `results/continual_baselines.json`, and `results/b500_and_decay.json`.
