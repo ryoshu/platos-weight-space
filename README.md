@@ -1,10 +1,12 @@
 # Plato's Weight-Space
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25071816.svg)](https://doi.org/10.5281/zenodo.25071816)
+
 **Functional Path Dependence in Large Language Models: Geometrically Constrained Continual Knowledge Editing**
 
 This repository investigates cross-model Procrustes weight editing (*Plato's Key* / *Rotation Edits*) and continual inverse-covariance-conditioned rank-1 LoRA ($\Delta W = b (a^\top \hat{C}^{-1})$) across three model families (`Qwen`, `Llama`, `Gemma`), CounterFact, ZsRE (first-token and full-answer exact match), and ARC-Easy.
 
-- **Preprint PDF:** [paper/main.pdf](paper/main.pdf) | **LaTeX source:** [paper/main.tex](paper/main.tex)
+- **Preprint (Zenodo):** [doi.org/10.5281/zenodo.25071816](https://doi.org/10.5281/zenodo.25071816) | **Local PDF:** [paper/main.pdf](paper/main.pdf) | **LaTeX source:** [paper/main.tex](paper/main.tex)
 - **Technical draft:** [draft.md](draft.md)
 - **Research brief:** [brief.md](brief.md)
 
@@ -98,4 +100,20 @@ platos-weight-space/
 │   └── make_figures.py                      # Generates 4 publication figures in figures/ from results/*.json
 └── tests/
     └── test_core.py               # Synthetic math unit tests
+```
+
+---
+
+## Citation
+
+```bibtex
+@misc{bacon2026functionalpath,
+  author       = {Bacon, Ricky},
+  title        = {Functional Path Dependence in Large Language Models: Geometrically Constrained Continual Knowledge Editing},
+  month        = dec,
+  year         = 2026,
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25071816},
+  url          = {https://doi.org/10.5281/zenodo.25071816}
+}
 ```
